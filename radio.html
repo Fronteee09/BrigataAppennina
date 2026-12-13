@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Brigata - Brigata Appennina ★</title>
+    <link rel="icon" type="image/png" href="sfondoba.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #ffffff;
+            background-color: #0b1a0e;
+            position: relative;
+            padding: 16px;
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('sfondoba.png');
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) opacity(0.3);
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        header {
+            background: rgba(15, 35, 20, 0.92);
+            border-bottom: 2px solid #008c45;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(5px);
+            max-width: 1160px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        header h1 {
+            font-size: 1.35em;
+            color: #ffffff;
+        }
+
+        .back-btn {
+            background-color: #008c45;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #00b359;
+        }
+
+        .radio-layout {
+            display: grid;
+            grid-template-columns: 290px 1fr;
+            gap: 18px;
+            max-width: 1160px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        /* Sidebar Canali */
+        .channels-panel {
+            background: rgba(15, 35, 20, 0.88);
+            border: 2px solid #008c45;
+            border-radius: 16px;
+            padding: 14px;
+            backdrop-filter: blur(5px);
+            max-height: calc(100vh - 110px);
+            overflow-y: auto;
+        }
+
+        .channel-group-title {
+            font-size: 0.78em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #00b359;
+            margin: 10px 0 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed rgba(0, 140, 69, 0.5);
+        }
+
+        .channel-group-title:first-child {
+            margin-top: 0;
+        }
+
+        .channel-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.35);
+            color: #e5e7eb;
+            border: 1px solid rgba(0, 140, 69, 0.35);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .channel-btn:hover {
+            background: rgba(0, 140, 69, 0.25);
+            border-color: #00b359;
+        }
+
+        .channel-btn.active {
+            background: #008c45;
+            color: #ffffff;
+            font-weight: bold;
+            border-color: #ffffff;
+        }
+
+        /* Area Chat */
+        .chat-panel {
+            background: rgba(15, 35, 20, 0.88);
+            border: 2px solid #008c45;
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(5px);
+            min-height: 520px;
+            max-height: calc(100vh - 110px);
+        }
+
+        .chat-header {
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 140, 69, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chat-channel-name {
+            font-size: 1.2em;
+            color: #00b359;
+            font-weight: bold;
+        }
+
+        .auth-status {
+            font-size: 0.8em;
+            color: #d1d5db;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .messages-feed {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+            margin-bottom: 14px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #9ca3af;
+            font-style: italic;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* Box Messaggio + Colori Tag */
+        .msg-card {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid #4b5563;
+            border-left: 5px solid #6b7280;
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .msg-card.tag-generale {
+            background: rgba(31, 41, 55, 0.72);
+            border-color: #6b7280;
+            border-left-color: #9ca3af;
+        }
+
+        .msg-card.tag-codice-rosso {
+            background: rgba(127, 29, 29, 0.55);
+            border-color: #ef4444;
+            border-left-color: #dc2626;
+        }
+
+        .msg-card.tag-codice-giallo {
+            background: rgba(120, 53, 15, 0.55);
+            border-color: #f59e0b;
+            border-left-color: #eab308;
+        }
+
+        .msg-card.tag-codice-verde {
+            background: rgba(20, 83, 45, 0.6);
+            border-color: #22c55e;
+            border-left-color: #00b359;
+        }
+
+        .msg-card.tag-meme {
+            background: rgba(76, 29, 149, 0.52);
+            border-color: #a855f7;
+            border-left-color: #c084fc;
+        }
+
+        .msg-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .msg-author {
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #ffffff;
+        }
+
+        .msg-tag-badge {
+            font-size: 0.72em;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid currentColor;
+        }
+
+        .tag-badge-generale { color: #d1d5db; }
+        .tag-badge-codice-rosso { color: #fca5a5; }
+        .tag-badge-codice-giallo { color: #fde047; }
+        .tag-badge-codice-verde { color: #86efac; }
+        .tag-badge-meme { color: #e9d5ff; }
+
+        .msg-text {
+            font-size: 0.92em;
+            line-height: 1.45;
+            color: #f3f4f6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .msg-img {
+            margin-top: 8px;
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: block;
+        }
+
+        /* Form Invio */
+        .composer {
+            border-top: 1px dashed rgba(0, 140, 69, 0.6);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .composer-row {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            gap: 8px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 8px;
+            border: 1px solid #008c45;
+            background-color: rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            font-size: 0.9em;
+            outline: none;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: #00b359;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 62px;
+            max-height: 150px;
+        }
+
+        .btn-send {
+            background-color: #008c45;
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-send:hover:not(:disabled) {
+            background-color: #00b359;
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 820px) {
+            .radio-layout {
+                grid-template-columns: 1fr;
+                max-height: none;
+            }
+
+            .channels-panel {
+                max-height: 220px;
+            }
+
+            .chat-panel {
+                max-height: none;
+            }
+
+            .composer-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-image"></div>
+
+    <header>
+        <h1>📻 Radio Brigata ★</h1>
+        <a href="index.html" class="back-btn">← Home</a>
+    </header>
+
+    <div class="radio-layout">
+        <aside class="channels-panel" id="channels-panel"></aside>
+
+        <main class="chat-panel">
+            <div class="chat-header">
+                <div class="chat-channel-name" id="active-channel-title">Seleziona un canale</div>
+                <div class="auth-status" id="auth-status">Controllo accesso...</div>
+            </div>
+
+            <div class="messages-feed" id="messages-feed">
+                <p class="empty-msg">Caricamento messaggi...</p>
+            </div>
+
+            <form class="composer" id="radio-form">
+                <div class="composer-row">
+                    <select id="msg-tag">
+                        <option value="generale">Generale (Default)</option>
+                        <option value="codice rosso">Codice Rosso</option>
+                        <option value="codice giallo">Codice Giallo</option>
+                        <option value="codice verde">Codice Verde</option>
+                        <option value="meme">Meme</option>
+                    </select>
+                    <input type="url" id="msg-img" placeholder="URL immagine opzionale (https://...)">
+                </div>
+                <textarea id="msg-text" placeholder="Scrivi una trasmissione radio..." required></textarea>
+                <button type="submit" class="btn-send" id="btn-send">📡 Trasmetti Messaggio</button>
+            </form>
+        </main>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            onSnapshot,
+            query,
+            where,
+            orderBy,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5qGXb79oKl2hlo2NuetFuJYQGJvUKggI",
+            authDomain: "brigataappennina.firebaseapp.com",
+            projectId: "brigataappennina",
+            storageBucket: "brigataappennina.firebasestorage.app",
+            messagingSenderId: "122974690609",
+            appId: "1:122974690609:web:8ab3b6c074e7200155a410",
+            measurementId: "G-2CNSSGXSYG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const canaliTerritoriali = [
+            { id: "piemonte-liguria", label: "Piemonte - Liguria" },
+            { id: "valle-daosta", label: "Valle d'Aosta" },
+            { id: "lombardia", label: "Lombardia" },
+            { id: "veneto", label: "Veneto" },
+            { id: "friuli-venezia-giulia", label: "Friuli Venezia Giulia" },
+            { id: "emilia-romagna", label: "Emilia Romagna" },
+            { id: "toscana", label: "Toscana" },
+            { id: "umbria-marche", label: "Umbria - Marche" },
+            { id: "lazio-abruzzo", label: "Lazio - Abruzzo" },
+            { id: "campania-molise", label: "Campania - Molise" },
+            { id: "puglia-basilicata", label: "Puglia - Basilicata" },
+            { id: "calabria", label: "Calabria" },
+            { id: "sicilia", label: "Sicilia" },
+            { id: "sardegna", label: "Sardegna" }
+        ];
+
+        const canaliAlpini = [
+            { id: "alpini-01", label: "Alpini 01 (Alta Montagna)" },
+            { id: "alpini-02", label: "Alpini 02 Nord Italia" },
+            { id: "alpini-03", label: "Alpini 03 Centro" },
+            { id: "alpini-04", label: "Alpini 04 Sud e Isole" }
+        ];
+
+        const tuttiCanali = [...canaliTerritoriali, ...canaliAlpini];
+
+        let canaleAttivo = canaliTerritoriali[0];
+        let utenteCorrente = null;
+        let unsubscribeMessages = null;
+
+        const channelsPanel = document.getElementById("channels-panel");
+        const activeChannelTitle = document.getElementById("active-channel-title");
+        const authStatus = document.getElementById("auth-status");
+        const messagesFeed = document.getElementById("messages-feed");
+        const radioForm = document.getElementById("radio-form");
+        const msgTag = document.getElementById("msg-tag");
+        const msgImg = document.getElementById("msg-img");
+        const msgText = document.getElementById("msg-text");
+        const btnSend = document.getElementById("btn-send");
+
+        function renderChannels() {
+            channelsPanel.innerHTML = "";
+
+            const buildGroup = (title, items) => {
+                const groupTitle = document.createElement("div");
+                groupTitle.className = "channel-group-title";
+                groupTitle.textContent = title;
+                channelsPanel.appendChild(groupTitle);
+
+                items.forEach((ch) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "channel-btn" + (ch.id === canaleAttivo.id ? " active" : "");
+                    btn.textContent = ch.label;
+                    btn.dataset.channelId = ch.id;
+                    btn.addEventListener("click", () => selectChannel(ch.id));
+                    channelsPanel.appendChild(btn);
+                });
+            };
+
+            buildGroup("Frequenze Territoriali", canaliTerritoriali);
+            buildGroup("Reparti Alpini", canaliAlpini);
+        }
+
+        function selectChannel(channelId) {
+            const trovato = tuttiCanali.find((c) => c.id === channelId);
+            if (!trovato) return;
+
+            canaleAttivo = trovato;
+            activeChannelTitle.textContent = "📻 " + canaleAttivo.label;
+
+            document.querySelectorAll(".channel-btn").forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.channelId === canaleAttivo.id);
+            });
+
+            ascoltaCanale(canaleAttivo.id);
+        }
+
+        function tagClassSuffix(tag) {
+            const normalizzato = (tag || "generale").toLowerCase().trim();
+            if (normalizzato === "codice rosso") return "codice-rosso";
+            if (normalizzato === "codice giallo") return "codice-giallo";
+            if (normalizzato === "codice verde") return "codice-verde";
+            if (normalizzato === "meme") return "meme";
+            return "generale";
+        }
+
+        function tagDisplayLabel(tag) {
+            const normalizzato = (tag || "generale").toLowerCase().trim();
+            if (normalizzato === "codice rosso") return "Codice Rosso";
+            if (normalizzato === "codice giallo") return "Codice Giallo";
+            if (normalizzato === "codice verde") return "Codice Verde";
+            if (normalizzato === "meme") return "Meme";
+            return "Generale";
+        }
+
+        function isSafeImageUrl(url) {
+            if (!url) return false;
+            try {
+                const parsed = new URL(url.trim());
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch {
+                return false;
+            }
+        }
+
+        function ascoltaCanale(channelId) {
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+            }
+
+            messagesFeed.innerHTML = '<p class="empty-msg">Sintonizzazione in corso...</p>';
+
+            const q = query(
+                collection(db, "radio_messaggi"),
+                where("canaleId", "==", channelId),
+                orderBy("timestamp", "asc")
+            );
+
+            unsubscribeMessages = onSnapshot(
+                q,
+                (snapshot) => {
+                    if (snapshot.empty) {
+                        messagesFeed.innerHTML = '<p class="empty-msg">Nessun messaggio su questa frequenza.</p>';
+                        return;
+                    }
+
+                    messagesFeed.innerHTML = "";
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        const suffix = tagClassSuffix(data.tag);
+                        const labelTag = tagDisplayLabel(data.tag);
+
+                        const card = document.createElement("article");
+                        card.className = `msg-card tag-${suffix}`;
+
+                        const top = document.createElement("div");
+                        top.className = "msg-top";
+
+                        const author = document.createElement("span");
+                        author.className = "msg-author";
+                        author.textContent = data.autore || "Recluta";
+
+                        const badge = document.createElement("span");
+                        badge.className = `msg-tag-badge tag-badge-${suffix}`;
+                        badge.textContent = labelTag;
+
+                        top.appendChild(author);
+                        top.appendChild(badge);
+
+                        const body = document.createElement("p");
+                        body.className = "msg-text";
+                        body.textContent = data.testo || "";
+
+                        card.appendChild(top);
+                        card.appendChild(body);
+
+                        if (isSafeImageUrl(data.immagine)) {
+                            const img = document.createElement("img");
+                            img.className = "msg-img";
+                            img.src = data.immagine.trim();
+                            img.alt = "Allegato immagine";
+                            img.loading = "lazy";
+                            img.addEventListener("error", () => {
+                                img.remove();
+                            });
+                            card.appendChild(img);
+                        }
+
+                        messagesFeed.appendChild(card);
+                    });
+
+                    messagesFeed.scrollTop = messagesFeed.scrollHeight;
+                },
+                (err) => {
+                    messagesFeed.innerHTML = `<p class="empty-msg">Errore ricezione: ${err.message}</p>`;
+                }
+            );
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            utenteCorrente = user;
+            if (user) {
+                authStatus.textContent = `Operatore: ${user.displayName || "Recluta"}`;
+                btnSend.disabled = false;
+            } else {
+                authStatus.textContent = "Ospite (accedi da Account per inviare)";
+                btnSend.disabled = true;
+            }
+        });
+
+        radioForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            if (!utenteCorrente) {
+                alert("Devi effettuare l'accesso dalla sezione Account per inviare messaggi in radio.");
+                return;
+            }
+
+            const testo = msgText.value.trim();
+            const tag = tagClassSuffix(msgTag.value).replace("-", " ");
+            const immagine = msgImg.value.trim();
+
+            if (!testo) {
+                alert("Scrivi un messaggio prima di trasmettere.");
+                return;
+            }
+
+            if (immagine && !isSafeImageUrl(immagine)) {
+                alert("Inserisci un link immagine valido che inizi con http:// o https://.");
+                return;
+            }
+
+            btnSend.disabled = true;
+            try {
+                await addDoc(collection(db, "radio_messaggi"), {
+                    canaleId: canaleAttivo.id,
+                    canaleNome: canaleAttivo.label,
+                    autore: utenteCorrente.displayName || "Recluta",
+                    userId: utenteCorrente.uid,
+                    tag: tag,
+                    testo: testo,
+                    immagine: immagine,
+                    timestamp: serverTimestamp()
+                });
+
+                msgText.value = "";
+                msgImg.value = "";
+                msgTag.value = "generale";
+            } catch (error) {
+                alert("Errore durante l'invio: " + error.message);
+            } finally {
+                btnSend.disabled = !utenteCorrente;
+            }
+        });
+
+        renderChannels();
+        selectChannel(canaleAttivo.id);
+    </script>
+</body>
+</html>
