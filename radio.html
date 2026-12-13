@@ -622,6 +622,17 @@
             "IgYHEzKH62TIZXmsTeREuVB5UMe2"
         ]);
 
+        const CANDIDATE_FIELDS = [
+            "username",
+            "userName",
+            "nomeUtente",
+            "nickname",
+            "nick",
+            "handle",
+            "displayName",
+            "nome"
+        ];
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -680,21 +691,30 @@
         const btnSoundRecStop = document.getElementById("btn-sound-rec-stop");
         const btnSoundListen = document.getElementById("btn-sound-listen");
 
+        function isCentrale(val) {
+            if (!val || typeof val !== "string") return false;
+            const pulito = val.trim().replace(/^@+/, "").toLowerCase();
+            return pulito === "centrale";
+        }
+
         function formattaUsername(raw) {
             if (!raw || typeof raw !== "string") return "";
             const pulito = raw.trim();
-            if (!pulito) return "";
+            if (!pulito || isCentrale(pulito)) return "";
             return pulito.startsWith("@") ? pulito : `@${pulito}`;
         }
 
         async function risolviUsernameUtente(user) {
             if (!user) return null;
+
             try {
                 const snap = await getDoc(doc(db, "users", user.uid));
                 if (snap.exists()) {
                     const d = snap.data() || {};
-                    const profiloNome = formattaUsername(d.username || d.nomeUtente || d.handle || d.displayName);
-                    if (profiloNome) return profiloNome;
+                    for (const campo of CANDIDATE_FIELDS) {
+                        const formattato = formattaUsername(d[campo]);
+                        if (formattato) return formattato;
+                    }
                 }
             } catch {
                 // Fallback ai dati auth se il profilo non è leggibile
@@ -704,8 +724,11 @@
             if (authNome) return authNome;
 
             if (user.email && user.email.includes("@")) {
-                return formattaUsername(user.email.split("@")[0]);
+                const prefix = user.email.split("@")[0];
+                const emailNome = formattaUsername(prefix);
+                if (emailNome) return emailNome;
             }
+
             return "@recluta";
         }
 
@@ -962,7 +985,9 @@
             row.style.gap = "8px";
 
             const testo = document.createElement("span");
-            testo.innerHTML = `📻 <strong>${autore}</strong>: ${etichettaSuono(tipoSuono)}`;
+            const strong = document.createElement("strong");
+            strong.textContent = autore;
+            testo.append("📻 ", strong, `: ${etichettaSuono(tipoSuono)}`);
             row.appendChild(testo);
 
             if (puoEliminare(autoreUid)) {
