@@ -599,6 +599,7 @@
             addDoc,
             deleteDoc,
             doc,
+            getDoc,
             onSnapshot,
             query,
             where,
@@ -653,6 +654,7 @@
 
         let canaleAttivo = canaliTerritoriali[0];
         let utenteCorrente = null;
+        let usernameCorrente = null;
         let unsubscribeMessages = null;
         let unsubscribeSignals = null;
         let listenerAvvioTimestamp = Date.now();
@@ -677,6 +679,43 @@
         const btnSoundRecStart = document.getElementById("btn-sound-rec-start");
         const btnSoundRecStop = document.getElementById("btn-sound-rec-stop");
         const btnSoundListen = document.getElementById("btn-sound-listen");
+
+        function formattaUsername(raw) {
+            if (!raw || typeof raw !== "string") return "";
+            const pulito = raw.trim();
+            if (!pulito) return "";
+            return pulito.startsWith("@") ? pulito : `@${pulito}`;
+        }
+
+        async function risolviUsernameUtente(user) {
+            if (!user) return null;
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) {
+                    const d = snap.data() || {};
+                    const profiloNome = formattaUsername(d.username || d.nomeUtente || d.handle || d.displayName);
+                    if (profiloNome) return profiloNome;
+                }
+            } catch {
+                // Fallback ai dati auth se il profilo non è leggibile
+            }
+
+            const authNome = formattaUsername(user.displayName);
+            if (authNome) return authNome;
+
+            if (user.email && user.email.includes("@")) {
+                return formattaUsername(user.email.split("@")[0]);
+            }
+            return "@recluta";
+        }
+
+        function ottieniUsernameDaRecord(data) {
+            return (
+                formattaUsername(data.username) ||
+                formattaUsername(data.autore) ||
+                "@recluta"
+            );
+        }
 
         function puoEliminare(autoreUid) {
             if (!utenteCorrente) return false;
@@ -705,7 +744,7 @@
                 alert("Non hai i permessi per eliminare questo segnale.");
                 return;
             }
-            if (!confirm("Vuoi eliminare questo segnale radio?")) return;
+            if (!confirm("Vuoi eliminare questa registrazione/segnale radio?")) return;
 
             if (btnEl) btnEl.disabled = true;
             try {
@@ -808,21 +847,24 @@
         async function inviaSegnaleSuono(tipoSuono) {
             sbloccaAudio();
             if (!utenteCorrente) {
-                alert("Devi effettuare l'accesso dalla sezione Account per inviare suoni in radio.");
+                alert("Devi effettuare l'accesso dalla sezione Account per inviare registrazioni o suoni in radio.");
                 return;
             }
+
+            const userLabel = usernameCorrente || await risolviUsernameUtente(utenteCorrente);
 
             try {
                 await addDoc(collection(db, "radio_segnali"), {
                     canaleId: canaleAttivo.id,
-                    autore: utenteCorrente.displayName || "Recluta",
+                    autore: userLabel,
+                    username: userLabel,
                     userId: utenteCorrente.uid,
                     tipoSuono: tipoSuono,
                     clientTime: Date.now(),
                     timestamp: serverTimestamp()
                 });
             } catch (error) {
-                alert("Errore nell'invio del suono: " + error.message);
+                alert("Errore nell'invio della registrazione/suono: " + error.message);
             }
         }
 
@@ -898,7 +940,7 @@
         }
 
         function renderizzaNotificaSuono(docId, data, riproduciAudio = false) {
-            const autore = data.autore || "Recluta";
+            const autore = ottieniUsernameDaRecord(data);
             const tipoSuono = data.tipoSuono;
             const autoreUid = data.userId || "";
 
@@ -920,7 +962,7 @@
             row.style.gap = "8px";
 
             const testo = document.createElement("span");
-            testo.textContent = `📻 ${autore}: ${etichettaSuono(tipoSuono)}`;
+            testo.innerHTML = `📻 <strong>${autore}</strong>: ${etichettaSuono(tipoSuono)}`;
             row.appendChild(testo);
 
             if (puoEliminare(autoreUid)) {
@@ -1008,7 +1050,7 @@
 
                         const author = document.createElement("span");
                         author.className = "msg-author";
-                        author.textContent = data.autore || "Recluta";
+                        author.textContent = ottieniUsernameDaRecord(data);
 
                         const badge = document.createElement("span");
                         badge.className = `msg-tag-badge tag-badge-${suffix}`;
@@ -1070,10 +1112,13 @@
                 return false;
             }
 
+            const userLabel = usernameCorrente || await risolviUsernameUtente(utenteCorrente);
+
             await addDoc(collection(db, "radio_messaggi"), {
                 canaleId: canaleAttivo.id,
                 canaleNome: canaleAttivo.label,
-                autore: utenteCorrente.displayName || "Recluta",
+                autore: userLabel,
+                username: userLabel,
                 userId: utenteCorrente.uid,
                 tag: tag,
                 testo: testo,
@@ -1108,7 +1153,7 @@
         btnSoundRecStop.addEventListener("click", () => inviaSegnaleSuono("rec_stop"));
         btnSoundListen.addEventListener("click", () => inviaSegnaleSuono("listen_noise"));
 
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             utenteCorrente = user;
             const abilitato = Boolean(user);
             btnSend.disabled = !abilitato;
@@ -1118,9 +1163,11 @@
             quickPillBtns.forEach((b) => { b.disabled = !abilitato; });
 
             if (user) {
+                usernameCorrente = await risolviUsernameUtente(user);
                 const isMod = MOD_UIDS.has(user.uid);
-                authStatus.textContent = `Operatore: ${user.displayName || "Recluta"}${isMod ? " [MOD]" : ""}`;
+                authStatus.textContent = `Operatore: ${usernameCorrente}${isMod ? " [MOD]" : ""}`;
             } else {
+                usernameCorrente = null;
                 authStatus.textContent = "Ospite (accedi da Account per inviare)";
             }
 
