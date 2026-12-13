@@ -379,6 +379,13 @@
             flex-wrap: wrap;
         }
 
+        .msg-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .msg-author {
             font-weight: bold;
             font-size: 0.9em;
@@ -401,6 +408,28 @@
         .tag-badge-codice-giallo { color: #fde047; }
         .tag-badge-codice-verde { color: #86efac; }
         .tag-badge-meme { color: #e9d5ff; }
+
+        .btn-delete-msg {
+            background: rgba(185, 28, 28, 0.35);
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-delete-msg:hover:not(:disabled) {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-delete-msg:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
         .msg-text {
             font-size: 0.92em;
@@ -568,6 +597,8 @@
             getFirestore,
             collection,
             addDoc,
+            deleteDoc,
+            doc,
             onSnapshot,
             query,
             where,
@@ -584,6 +615,11 @@
             appId: "1:122974690609:web:8ab3b6c074e7200155a410",
             measurementId: "G-2CNSSGXSYG"
         };
+
+        const MOD_UIDS = new Set([
+            "Sa7JGJnxKfZT00rgXOvc32Ehzj82",
+            "IgYHEzKH62TIZXmsTeREuVB5UMe2"
+        ]);
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -642,6 +678,28 @@
         const btnSoundRecStop = document.getElementById("btn-sound-rec-stop");
         const btnSoundListen = document.getElementById("btn-sound-listen");
 
+        function puoEliminareMessaggio(autoreUid) {
+            if (!utenteCorrente) return false;
+            if (MOD_UIDS.has(utenteCorrente.uid)) return true;
+            return Boolean(autoreUid && utenteCorrente.uid === autoreUid);
+        }
+
+        async function eliminaMessaggio(messaggioId, autoreUid, btnEl) {
+            if (!puoEliminareMessaggio(autoreUid)) {
+                alert("Non hai i permessi per eliminare questo messaggio.");
+                return;
+            }
+            if (!confirm("Vuoi eliminare questo messaggio dalla radio?")) return;
+
+            if (btnEl) btnEl.disabled = true;
+            try {
+                await deleteDoc(doc(db, "radio_messaggi", messaggioId));
+            } catch (error) {
+                alert("Errore durante l'eliminazione: " + error.message);
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
         function sbloccaAudio() {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -697,7 +755,6 @@
             const data = buffer.getChannelData(0);
 
             for (let i = 0; i < data.length; i++) {
-                // Rumore bianco modulato per effetto squelch/brusio radio
                 const inviluppo = Math.sin((i / data.length) * Math.PI);
                 data[i] = (Math.random() * 2 - 1) * inviluppo;
             }
@@ -896,6 +953,9 @@
                         const top = document.createElement("div");
                         top.className = "msg-top";
 
+                        const meta = document.createElement("div");
+                        meta.className = "msg-meta";
+
                         const author = document.createElement("span");
                         author.className = "msg-author";
                         author.textContent = data.autore || "Recluta";
@@ -904,8 +964,18 @@
                         badge.className = `msg-tag-badge tag-badge-${suffix}`;
                         badge.textContent = labelTag;
 
-                        top.appendChild(author);
-                        top.appendChild(badge);
+                        meta.appendChild(author);
+                        meta.appendChild(badge);
+                        top.appendChild(meta);
+
+                        if (puoEliminareMessaggio(data.userId)) {
+                            const delBtn = document.createElement("button");
+                            delBtn.type = "button";
+                            delBtn.className = "btn-delete-msg";
+                            delBtn.textContent = "🗑️ Elimina";
+                            delBtn.addEventListener("click", () => eliminaMessaggio(docSnap.id, data.userId, delBtn));
+                            top.appendChild(delBtn);
+                        }
 
                         const body = document.createElement("p");
                         body.className = "msg-text";
@@ -998,9 +1068,14 @@
             quickPillBtns.forEach((b) => { b.disabled = !abilitato; });
 
             if (user) {
-                authStatus.textContent = `Operatore: ${user.displayName || "Recluta"}`;
+                const isMod = MOD_UIDS.has(user.uid);
+                authStatus.textContent = `Operatore: ${user.displayName || "Recluta"}${isMod ? " [MOD]" : ""}`;
             } else {
                 authStatus.textContent = "Ospite (accedi da Account per inviare)";
+            }
+
+            if (canaleAttivo) {
+                ascoltaCanale(canaleAttivo.id);
             }
         });
 
