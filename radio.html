@@ -678,14 +678,14 @@
         const btnSoundRecStop = document.getElementById("btn-sound-rec-stop");
         const btnSoundListen = document.getElementById("btn-sound-listen");
 
-        function puoEliminareMessaggio(autoreUid) {
+        function puoEliminare(autoreUid) {
             if (!utenteCorrente) return false;
             if (MOD_UIDS.has(utenteCorrente.uid)) return true;
             return Boolean(autoreUid && utenteCorrente.uid === autoreUid);
         }
 
         async function eliminaMessaggio(messaggioId, autoreUid, btnEl) {
-            if (!puoEliminareMessaggio(autoreUid)) {
+            if (!puoEliminare(autoreUid)) {
                 alert("Non hai i permessi per eliminare questo messaggio.");
                 return;
             }
@@ -696,6 +696,22 @@
                 await deleteDoc(doc(db, "radio_messaggi", messaggioId));
             } catch (error) {
                 alert("Errore durante l'eliminazione: " + error.message);
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        async function eliminaSegnaleSuono(segnaleId, autoreUid, btnEl) {
+            if (!puoEliminare(autoreUid)) {
+                alert("Non hai i permessi per eliminare questo segnale.");
+                return;
+            }
+            if (!confirm("Vuoi eliminare questo segnale radio?")) return;
+
+            if (btnEl) btnEl.disabled = true;
+            try {
+                await deleteDoc(doc(db, "radio_segnali", segnaleId));
+            } catch (error) {
+                alert("Errore durante l'eliminazione del segnale: " + error.message);
                 if (btnEl) btnEl.disabled = false;
             }
         }
@@ -881,12 +897,42 @@
             }
         }
 
-        function mostraNotificaSuono(autore, tipoSuono) {
+        function renderizzaNotificaSuono(docId, data, riproduciAudio = false) {
+            const autore = data.autore || "Recluta";
+            const tipoSuono = data.tipoSuono;
+            const autoreUid = data.userId || "";
+
+            if (riproduciAudio && !suoniRiproduciti.has(docId)) {
+                suoniRiproduciti.add(docId);
+                eseguiSuonoLocale(tipoSuono);
+            }
+
             const nota = document.createElement("div");
             nota.className = "msg-card tag-generale";
+            nota.dataset.signalId = docId;
             nota.style.padding = "7px 12px";
             nota.style.fontSize = "0.83em";
-            nota.textContent = `📻 ${autore}: ${etichettaSuono(tipoSuono)}`;
+
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.justifyContent = "space-between";
+            row.style.alignItems = "center";
+            row.style.gap = "8px";
+
+            const testo = document.createElement("span");
+            testo.textContent = `📻 ${autore}: ${etichettaSuono(tipoSuono)}`;
+            row.appendChild(testo);
+
+            if (puoEliminare(autoreUid)) {
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-delete-msg";
+                delBtn.textContent = "🗑️ Elimina";
+                delBtn.addEventListener("click", () => eliminaSegnaleSuono(docId, autoreUid, delBtn));
+                row.appendChild(delBtn);
+            }
+
+            nota.appendChild(row);
             messagesFeed.appendChild(nota);
             messagesFeed.scrollTop = messagesFeed.scrollHeight;
         }
@@ -903,19 +949,23 @@
 
             unsubscribeSignals = onSnapshot(qSegnali, (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
+                    const docId = change.doc.id;
+                    if (change.type === "removed") {
+                        const esistente = messagesFeed.querySelector(`[data-signal-id="${docId}"]`);
+                        if (esistente) esistente.remove();
+                        return;
+                    }
+
                     if (change.type !== "added") return;
-                    if (suoniRiproduciti.has(change.doc.id)) return;
+                    if (messagesFeed.querySelector(`[data-signal-id="${docId}"]`)) return;
 
                     const data = change.doc.data();
                     const tsMs = data.timestamp && typeof data.timestamp.toMillis === "function"
                         ? data.timestamp.toMillis()
                         : (data.clientTime || Date.now());
 
-                    if (tsMs >= listenerAvvioTimestamp - 2500) {
-                        suoniRiproduciti.add(change.doc.id);
-                        eseguiSuonoLocale(data.tipoSuono);
-                        mostraNotificaSuono(data.autore || "Recluta", data.tipoSuono);
-                    }
+                    const eRecente = tsMs >= listenerAvvioTimestamp - 2500;
+                    renderizzaNotificaSuono(docId, data, eRecente);
                 });
             });
         }
@@ -968,7 +1018,7 @@
                         meta.appendChild(badge);
                         top.appendChild(meta);
 
-                        if (puoEliminareMessaggio(data.userId)) {
+                        if (puoEliminare(data.userId)) {
                             const delBtn = document.createElement("button");
                             delBtn.type = "button";
                             delBtn.className = "btn-delete-msg";
