@@ -48,7 +48,7 @@
             border-radius: 14px;
             margin-bottom: 16px;
             backdrop-filter: blur(5px);
-            max-width: 1160px;
+            max-width: 1180px;
             width: 100%;
             margin-left: auto;
             margin-right: auto;
@@ -76,9 +76,9 @@
 
         .radio-layout {
             display: grid;
-            grid-template-columns: 290px 1fr;
+            grid-template-columns: 280px 1fr;
             gap: 18px;
-            max-width: 1160px;
+            max-width: 1180px;
             width: 100%;
             margin: 0 auto;
             flex: 1;
@@ -145,13 +145,13 @@
             display: flex;
             flex-direction: column;
             backdrop-filter: blur(5px);
-            min-height: 520px;
+            min-height: 540px;
             max-height: calc(100vh - 110px);
         }
 
         .chat-header {
             padding-bottom: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             border-bottom: 1px solid rgba(0, 140, 69, 0.5);
             display: flex;
             justify-content: space-between;
@@ -172,6 +172,144 @@
             background: rgba(0, 0, 0, 0.4);
             padding: 5px 10px;
             border-radius: 8px;
+        }
+
+        /* Barra Suoni Radio */
+        .soundboard-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 140, 69, 0.4);
+            border-radius: 10px;
+        }
+
+        .sound-btn {
+            background: rgba(31, 41, 55, 0.9);
+            color: #ffffff;
+            border: 1px solid #008c45;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .sound-btn:hover:not(:disabled) {
+            background: #008c45;
+            transform: translateY(-1px);
+        }
+
+        .sound-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .sound-btn.rec-start {
+            border-color: #ef4444;
+        }
+
+        .sound-btn.rec-stop {
+            border-color: #f59e0b;
+        }
+
+        .sound-btn.rx-noise {
+            border-color: #38bdf8;
+        }
+
+        /* Levetta Messaggi Rapidi */
+        .quick-section {
+            margin-bottom: 10px;
+        }
+
+        .quick-toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+            color: #e5e7eb;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: 0.2s;
+            border-radius: 22px;
+            border: 1px solid #6b7280;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #ffffff;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+
+        .switch input:checked + .slider {
+            background-color: #008c45;
+            border-color: #00b359;
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .quick-pills {
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .quick-pills.open {
+            display: flex;
+        }
+
+        .quick-pill-btn {
+            background: rgba(0, 140, 69, 0.25);
+            color: #ffffff;
+            border: 1px solid #00b359;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .quick-pill-btn:hover:not(:disabled) {
+            background: #008c45;
+        }
+
+        .quick-pill-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .messages-feed {
@@ -314,8 +452,8 @@
 
         textarea {
             resize: vertical;
-            min-height: 62px;
-            max-height: 150px;
+            min-height: 60px;
+            max-height: 140px;
         }
 
         .btn-send {
@@ -346,7 +484,7 @@
             }
 
             .channels-panel {
-                max-height: 220px;
+                max-height: 210px;
             }
 
             .chat-panel {
@@ -375,6 +513,31 @@
             <div class="chat-header">
                 <div class="chat-channel-name" id="active-channel-title">Seleziona un canale</div>
                 <div class="auth-status" id="auth-status">Controllo accesso...</div>
+            </div>
+
+            <!-- Bottoni Suoni Radio Condivisi -->
+            <div class="soundboard-bar">
+                <button type="button" class="sound-btn rec-start" id="btn-sound-rec-start">🔴 Registra (Bip Acuto)</button>
+                <button type="button" class="sound-btn rec-stop" id="btn-sound-rec-stop">⏹️ Fine Reg. (Bip Grave)</button>
+                <button type="button" class="sound-btn rx-noise" id="btn-sound-listen">🎧 In Ascolto (Brusio)</button>
+            </div>
+
+            <!-- Levetta Messaggi Rapidi -->
+            <div class="quick-section">
+                <div class="quick-toggle-row">
+                    <label class="switch">
+                        <input type="checkbox" id="quick-toggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Messaggi rapidi</span>
+                </div>
+                <div class="quick-pills" id="quick-pills">
+                    <button type="button" class="quick-pill-btn" data-quick="Ricevuto">Ricevuto</button>
+                    <button type="button" class="quick-pill-btn" data-quick="Non chiaro">Non chiaro</button>
+                    <button type="button" class="quick-pill-btn" data-quick="Ripeti">Ripeti</button>
+                    <button type="button" class="quick-pill-btn" data-quick="In arrivo">In arrivo</button>
+                    <button type="button" class="quick-pill-btn" data-quick="Passo">Passo</button>
+                </div>
             </div>
 
             <div class="messages-feed" id="messages-feed">
@@ -455,6 +618,11 @@
         let canaleAttivo = canaliTerritoriali[0];
         let utenteCorrente = null;
         let unsubscribeMessages = null;
+        let unsubscribeSignals = null;
+        let listenerAvvioTimestamp = Date.now();
+        const suoniRiproduciti = new Set();
+
+        let audioCtx = null;
 
         const channelsPanel = document.getElementById("channels-panel");
         const activeChannelTitle = document.getElementById("active-channel-title");
@@ -465,6 +633,125 @@
         const msgImg = document.getElementById("msg-img");
         const msgText = document.getElementById("msg-text");
         const btnSend = document.getElementById("btn-send");
+
+        const quickToggle = document.getElementById("quick-toggle");
+        const quickPills = document.getElementById("quick-pills");
+        const quickPillBtns = document.querySelectorAll(".quick-pill-btn");
+
+        const btnSoundRecStart = document.getElementById("btn-sound-rec-start");
+        const btnSoundRecStop = document.getElementById("btn-sound-rec-stop");
+        const btnSoundListen = document.getElementById("btn-sound-listen");
+
+        function sbloccaAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function riproduciBipAcuto() {
+            const ctx = sbloccaAudio();
+            if (!ctx) return;
+            const ora = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(1760, ora);
+            gain.gain.setValueAtTime(0.001, ora);
+            gain.gain.linearRampToValueAtTime(0.14, ora + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ora + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ora);
+            osc.stop(ora + 0.18);
+        }
+
+        function riproduciBipMenoAcuto() {
+            const ctx = sbloccaAudio();
+            if (!ctx) return;
+            const ora = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(740, ora);
+            gain.gain.setValueAtTime(0.001, ora);
+            gain.gain.linearRampToValueAtTime(0.14, ora + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ora + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ora);
+            osc.stop(ora + 0.24);
+        }
+
+        function riproduciBrusioRadio() {
+            const ctx = sbloccaAudio();
+            if (!ctx) return;
+            const durata = 0.75;
+            const sampleRate = ctx.sampleRate;
+            const buffer = ctx.createBuffer(1, Math.floor(sampleRate * durata), sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < data.length; i++) {
+                // Rumore bianco modulato per effetto squelch/brusio radio
+                const inviluppo = Math.sin((i / data.length) * Math.PI);
+                data[i] = (Math.random() * 2 - 1) * inviluppo;
+            }
+
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+
+            const bandpass = ctx.createBiquadFilter();
+            bandpass.type = "bandpass";
+            bandpass.frequency.setValueAtTime(1350, ctx.currentTime);
+            bandpass.Q.setValueAtTime(1.4, ctx.currentTime);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.16, ctx.currentTime);
+
+            src.connect(bandpass);
+            bandpass.connect(gain);
+            gain.connect(ctx.destination);
+            src.start();
+        }
+
+        function eseguiSuonoLocale(tipoSuono) {
+            if (tipoSuono === "rec_start") riproduciBipAcuto();
+            else if (tipoSuono === "rec_stop") riproduciBipMenoAcuto();
+            else if (tipoSuono === "listen_noise") riproduciBrusioRadio();
+        }
+
+        function etichettaSuono(tipoSuono) {
+            if (tipoSuono === "rec_start") return "🔴 Bip inizio registrazione";
+            if (tipoSuono === "rec_stop") return "⏹️ Bip fine registrazione";
+            if (tipoSuono === "listen_noise") return "🎧 Brusio in ascolto";
+            return "Segnale radio";
+        }
+
+        async function inviaSegnaleSuono(tipoSuono) {
+            sbloccaAudio();
+            if (!utenteCorrente) {
+                alert("Devi effettuare l'accesso dalla sezione Account per inviare suoni in radio.");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "radio_segnali"), {
+                    canaleId: canaleAttivo.id,
+                    autore: utenteCorrente.displayName || "Recluta",
+                    userId: utenteCorrente.uid,
+                    tipoSuono: tipoSuono,
+                    clientTime: Date.now(),
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) {
+                alert("Errore nell'invio del suono: " + error.message);
+            }
+        }
 
         function renderChannels() {
             channelsPanel.innerHTML = "";
@@ -481,7 +768,10 @@
                     btn.className = "channel-btn" + (ch.id === canaleAttivo.id ? " active" : "");
                     btn.textContent = ch.label;
                     btn.dataset.channelId = ch.id;
-                    btn.addEventListener("click", () => selectChannel(ch.id));
+                    btn.addEventListener("click", () => {
+                        sbloccaAudio();
+                        selectChannel(ch.id);
+                    });
                     channelsPanel.appendChild(btn);
                 });
             };
@@ -495,6 +785,7 @@
             if (!trovato) return;
 
             canaleAttivo = trovato;
+            listenerAvvioTimestamp = Date.now();
             activeChannelTitle.textContent = "📻 " + canaleAttivo.label;
 
             document.querySelectorAll(".channel-btn").forEach((btn) => {
@@ -502,6 +793,7 @@
             });
 
             ascoltaCanale(canaleAttivo.id);
+            ascoltaSegnaliSuono(canaleAttivo.id);
         }
 
         function tagClassSuffix(tag) {
@@ -530,6 +822,45 @@
             } catch {
                 return false;
             }
+        }
+
+        function mostraNotificaSuono(autore, tipoSuono) {
+            const nota = document.createElement("div");
+            nota.className = "msg-card tag-generale";
+            nota.style.padding = "7px 12px";
+            nota.style.fontSize = "0.83em";
+            nota.textContent = `📻 ${autore}: ${etichettaSuono(tipoSuono)}`;
+            messagesFeed.appendChild(nota);
+            messagesFeed.scrollTop = messagesFeed.scrollHeight;
+        }
+
+        function ascoltaSegnaliSuono(channelId) {
+            if (unsubscribeSignals) {
+                unsubscribeSignals();
+            }
+
+            const qSegnali = query(
+                collection(db, "radio_segnali"),
+                where("canaleId", "==", channelId)
+            );
+
+            unsubscribeSignals = onSnapshot(qSegnali, (snapshot) => {
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type !== "added") return;
+                    if (suoniRiproduciti.has(change.doc.id)) return;
+
+                    const data = change.doc.data();
+                    const tsMs = data.timestamp && typeof data.timestamp.toMillis === "function"
+                        ? data.timestamp.toMillis()
+                        : (data.clientTime || Date.now());
+
+                    if (tsMs >= listenerAvvioTimestamp - 2500) {
+                        suoniRiproduciti.add(change.doc.id);
+                        eseguiSuonoLocale(data.tipoSuono);
+                        mostraNotificaSuono(data.autore || "Recluta", data.tipoSuono);
+                    }
+                });
+            });
         }
 
         function ascoltaCanale(channelId) {
@@ -606,55 +937,88 @@
             );
         }
 
+        async function inviaMessaggioRadio(testo, tagSelezionato, immagine = "") {
+            sbloccaAudio();
+            if (!utenteCorrente) {
+                alert("Devi effettuare l'accesso dalla sezione Account per inviare messaggi in radio.");
+                return false;
+            }
+
+            const tag = tagClassSuffix(tagSelezionato).replace("-", " ");
+            if (immagine && !isSafeImageUrl(immagine)) {
+                alert("Inserisci un link immagine valido che inizi con http:// o https://.");
+                return false;
+            }
+
+            await addDoc(collection(db, "radio_messaggi"), {
+                canaleId: canaleAttivo.id,
+                canaleNome: canaleAttivo.label,
+                autore: utenteCorrente.displayName || "Recluta",
+                userId: utenteCorrente.uid,
+                tag: tag,
+                testo: testo,
+                immagine: immagine,
+                timestamp: serverTimestamp()
+            });
+            return true;
+        }
+
+        quickToggle.addEventListener("change", () => {
+            sbloccaAudio();
+            quickPills.classList.toggle("open", quickToggle.checked);
+        });
+
+        quickPillBtns.forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const frase = btn.dataset.quick;
+                if (!frase) return;
+
+                btn.disabled = true;
+                try {
+                    await inviaMessaggioRadio(frase, msgTag.value, "");
+                } catch (error) {
+                    alert("Errore invio messaggio rapido: " + error.message);
+                } finally {
+                    btn.disabled = !utenteCorrente;
+                }
+            });
+        });
+
+        btnSoundRecStart.addEventListener("click", () => inviaSegnaleSuono("rec_start"));
+        btnSoundRecStop.addEventListener("click", () => inviaSegnaleSuono("rec_stop"));
+        btnSoundListen.addEventListener("click", () => inviaSegnaleSuono("listen_noise"));
+
         onAuthStateChanged(auth, (user) => {
             utenteCorrente = user;
+            const abilitato = Boolean(user);
+            btnSend.disabled = !abilitato;
+            btnSoundRecStart.disabled = !abilitato;
+            btnSoundRecStop.disabled = !abilitato;
+            btnSoundListen.disabled = !abilitato;
+            quickPillBtns.forEach((b) => { b.disabled = !abilitato; });
+
             if (user) {
                 authStatus.textContent = `Operatore: ${user.displayName || "Recluta"}`;
-                btnSend.disabled = false;
             } else {
                 authStatus.textContent = "Ospite (accedi da Account per inviare)";
-                btnSend.disabled = true;
             }
         });
 
         radioForm.addEventListener("submit", async (e) => {
             e.preventDefault();
 
-            if (!utenteCorrente) {
-                alert("Devi effettuare l'accesso dalla sezione Account per inviare messaggi in radio.");
-                return;
-            }
-
             const testo = msgText.value.trim();
-            const tag = tagClassSuffix(msgTag.value).replace("-", " ");
             const immagine = msgImg.value.trim();
-
-            if (!testo) {
-                alert("Scrivi un messaggio prima di trasmettere.");
-                return;
-            }
-
-            if (immagine && !isSafeImageUrl(immagine)) {
-                alert("Inserisci un link immagine valido che inizi con http:// o https://.");
-                return;
-            }
+            if (!testo) return;
 
             btnSend.disabled = true;
             try {
-                await addDoc(collection(db, "radio_messaggi"), {
-                    canaleId: canaleAttivo.id,
-                    canaleNome: canaleAttivo.label,
-                    autore: utenteCorrente.displayName || "Recluta",
-                    userId: utenteCorrente.uid,
-                    tag: tag,
-                    testo: testo,
-                    immagine: immagine,
-                    timestamp: serverTimestamp()
-                });
-
-                msgText.value = "";
-                msgImg.value = "";
-                msgTag.value = "generale";
+                const ok = await inviaMessaggioRadio(testo, msgTag.value, immagine);
+                if (ok) {
+                    msgText.value = "";
+                    msgImg.value = "";
+                    msgTag.value = "generale";
+                }
             } catch (error) {
                 alert("Errore durante l'invio: " + error.message);
             } finally {
