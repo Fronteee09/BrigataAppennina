@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battaglie e Strategie - Brigata Appennina ★</title>
+    <link rel="icon" type="image/png" href="sfondoba.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            color: #ffffff;
+            background-color: #0b1a0e;
+            position: relative;
+            padding: 16px;
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('sfondoba.png');
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) opacity(0.3);
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        .page-wrap {
+            max-width: 1160px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            background: rgba(15, 35, 20, 0.92);
+            border-bottom: 2px solid #008c45;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            backdrop-filter: blur(5px);
+        }
+
+        header h1 {
+            font-size: 1.35em;
+            color: #ffffff;
+        }
+
+        .back-btn {
+            background-color: #008c45;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #00b359;
+        }
+
+        .panel {
+            background: rgba(15, 35, 20, 0.88);
+            border: 2px solid #008c45;
+            border-radius: 16px;
+            padding: 18px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .section-title {
+            font-size: 1.05em;
+            color: #34d399;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        /* Strategie e Regole */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .rule-card {
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(0, 140, 69, 0.45);
+            border-left: 4px solid #00b359;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .rule-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85em;
+            color: #a7f3d0;
+            margin-bottom: 4px;
+        }
+
+        .rule-body {
+            font-size: 0.92em;
+            color: #f3f4f6;
+            white-space: pre-wrap;
+        }
+
+        .strategy-form {
+            display: none;
+            border-top: 1px dashed rgba(0, 140, 69, 0.6);
+            padding-top: 12px;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .strategy-form.visible {
+            display: flex;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 8px;
+            border: 1px solid #008c45;
+            background-color: rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            font-size: 0.9em;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 64px;
+            resize: vertical;
+        }
+
+        /* Battaglia */
+        .battle-layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 16px;
+        }
+
+        .hud-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(0, 140, 69, 0.35);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.9em;
+        }
+
+        .stat-row strong {
+            color: #fde047;
+        }
+
+        .troop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .troop-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.42);
+            color: #ffffff;
+            border: 1px solid rgba(0, 140, 69, 0.45);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.84em;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .troop-btn:hover {
+            border-color: #00b359;
+            background: rgba(0, 140, 69, 0.22);
+        }
+
+        .troop-btn.active {
+            background: #008c45;
+            border-color: #ffffff;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            font-size: 0.88em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #008c45;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #00b359;
+        }
+
+        .btn-danger {
+            background: #cd212a;
+            color: #ffffff;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #ef4444;
+        }
+
+        .btn-outline {
+            background: rgba(0, 0, 0, 0.45);
+            color: #e5e7eb;
+            border: 1px solid #008c45;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .board-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .board-hint {
+            font-size: 0.85em;
+            color: #cbd5e1;
+        }
+
+        .grid-board {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 140, 69, 0.5);
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            min-height: 58px;
+            background: rgba(20, 45, 26, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3px;
+            cursor: pointer;
+            font-size: 0.72em;
+            text-align: center;
+            position: relative;
+            transition: transform 0.12s, border-color 0.12s;
+        }
+
+        .cell:hover {
+            border-color: #34d399;
+        }
+
+        .cell.selected-unit {
+            border: 2px solid #fde047;
+            box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
+        }
+
+        .cell.target-cell {
+            border: 2px dashed #38bdf8;
+            background: rgba(14, 116, 144, 0.35);
+        }
+
+        .unit-ally {
+            background: rgba(0, 140, 69, 0.55);
+            border-color: #34d399;
+        }
+
+        .unit-enemy {
+            background: rgba(185, 28, 28, 0.55);
+            border-color: #f87171;
+        }
+
+        .unit-label {
+            font-weight: bold;
+            line-height: 1.15;
+        }
+
+        .unit-hp {
+            font-size: 0.85em;
+            color: #fde68a;
+            margin-top: 2px;
+        }
+
+        .battle-log {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(0, 140, 69, 0.4);
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 130px;
+            overflow-y: auto;
+            font-size: 0.84em;
+            color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Simulazione */
+        .sim-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sim-result {
+            background: rgba(0, 0, 0, 0.45);
+            border-left: 4px solid #fde047;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.94em;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 860px) {
+            .battle-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-image"></div>
+
+    <div class="page-wrap">
+        <header>
+            <h1>⚔️ Battaglie e Strategie ★</h1>
+            <a href="index.html" class="back-btn">← Home</a>
+        </header>
+
+        <!-- 1. Strategie e Regole -->
+        <section class="panel">
+            <h2 class="section-title">Strategie e Regole</h2>
+            <div class="rules-list" id="rules-list">
+                <p class="board-hint">Caricamento strategie e regole...</p>
+            </div>
+
+            <form class="strategy-form" id="strategy-form">
+                <select id="rule-category">
+                    <option value="Strategia">Strategia</option>
+                    <option value="Regola">Regola</option>
+                </select>
+                <textarea id="rule-text" placeholder="Scrivi una nuova strategia o regola ufficiale..." required></textarea>
+                <button type="submit" class="btn btn-primary" id="btn-publish-rule">Pubblica</button>
+            </form>
+        </section>
+
+        <!-- 2. Battaglia -->
+        <section class="panel">
+            <h2 class="section-title">Campo di Battaglia (Tick ogni 5s • +50 Oro)</h2>
+            <div class="battle-layout">
+                <aside class="hud-box">
+                    <div class="stat-row"><span>Oro</span><strong id="hud-gold">500</strong></div>
+                    <div class="stat-row"><span>Prossimo +50 Oro</span><strong id="hud-tick">5s</strong></div>
+                    <div class="stat-row"><span>XP Attuali</span><strong id="hud-xp">0 / 500</strong></div>
+
+                    <div class="troop-list" id="troop-shop">
+                        <button type="button" class="troop-btn active" data-troop="fanteria">
+                            Fanteria — 70 Oro (HP 110 • ATK 22 • 1 cas./5s)
+                        </button>
+                        <button type="button" class="troop-btn" data-troop="bersaglieri">
+                            Bersaglieri (veloci) — 120 Oro (HP 95 • ATK 30 • 2 cas./5s)
+                        </button>
+                        <button type="button" class="troop-btn" data-troop="alpini">
+                            Alpini (lenti) — 150 Oro (HP 155 • ATK 38 • 1 cas./10s)
+                        </button>
+                        <button type="button" class="troop-btn" data-troop="mezzi_pesanti">
+                            Mezzi pesanti — 600 Oro (HP 320 • ATK 75 • 1 cas./10s)
+                        </button>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" id="btn-toggle-battle">Avvia Battaglia</button>
+                        <button type="button" class="btn btn-outline" id="btn-clear-order">Deseleziona</button>
+                        <button type="button" class="btn btn-danger" id="btn-reset-battle">Nuova Battaglia</button>
+                    </div>
+                </aside>
+
+                <div class="board-wrap">
+                    <p class="board-hint" id="board-hint">
+                        Clicca una casella libera per schierare la truppa selezionata, oppure clicca una tua truppa e poi una casella di destinazione per darle rotta.
+                    </p>
+                    <div class="grid-board" id="grid-board"></div>
+                    <div class="battle-log" id="battle-log"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Simulazione -->
+        <section class="panel sim-box">
+            <h2 class="section-title">Simulazione (Valutazione Severa 0–10 Stelle → XP)</h2>
+            <p class="board-hint">
+                La simulazione valuta in modo severo il tuo schieramento e la gestione dell'oro (0–10 stelle). Esempio: 3/10 stelle assegna 10 XP (servono 500 XP per il passaggio di grado iniziale).
+            </p>
+            <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-run-sim">Esegui Simulazione</button>
+            </div>
+            <div class="sim-result" id="sim-result">
+                Nessuna simulazione eseguita in questa sessione.
+            </div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5qGXb79oKl2hlo2NuetFuJYQGJvUKggI",
+            authDomain: "brigataappennina.firebaseapp.com",
+            projectId: "brigataappennina",
+            storageBucket: "brigataappennina.firebasestorage.app",
+            messagingSenderId: "122974690609",
+            appId: "1:122974690609:web:8ab3b6c074e7200155a410",
+            measurementId: "G-2CNSSGXSYG"
+        };
+
+        // Inserisci qui gli UID autorizzati a pubblicare strategie e regole
+        const STRATEGY_AUTHOR_UIDS = new Set([
+            "IgYHEzKH62TIZXmsTeREuVB5UMe2",
+            "Sa7JGJnxKfZT00rgXOvc32Ehzj82"
+        ]);
+
+        const TROOP_SPECS = {
+            fanteria: {
+                nome: "Fanteria",
+                tag: "FAN",
+                costo: 70,
+                hp: 110,
+                atk: 22,
+                speed: 1,
+                moveIntervalTicks: 1
+            },
+            bersaglieri: {
+                nome: "Bersaglieri",
+                tag: "BER",
+                costo: 120,
+                hp: 95,
+                atk: 30,
+                speed: 2,
+                moveIntervalTicks: 1
+            },
+            alpini: {
+                nome: "Alpini",
+                tag: "ALP",
+                costo: 150,
+                hp: 155,
+                atk: 38,
+                speed: 1,
+                moveIntervalTicks: 2
+            },
+            mezzi_pesanti: {
+                nome: "Mezzi pesanti",
+                tag: "MP",
+                costo: 600,
+                hp: 320,
+                atk: 75,
+                speed: 1,
+                moveIntervalTicks: 2
+            }
+        };
+
+        const STAR_TO_XP = {
+            0: 0,
+            1: 2,
+            2: 5,
+            3: 10,
+            4: 18,
+            5: 28,
+            6: 42,
+            7: 60,
+            8: 85,
+            9: 115,
+            10: 150
+        };
+
+        const GRID_SIZE = 7;
+        const XP_PER_RANK = 500;
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let utenteCorrente = null;
+        let nomeUtente = "Recluta";
+        let oro = 500;
+        let xpUtente = 0;
+        let vittorieUtente = 0;
+        let truppaSelezionataPerCompra = "fanteria";
+        let unitaSelezionataId = null;
+        let battagliaAttiva = false;
+        let tickCount = 0;
+        let secondiAlProssimoTick = 5;
+        let loopTimer = null;
+        let unitaContatore = 1;
+        let unita = [];
+        let battagliaConclusa = false;
+
+        const rulesList = document.getElementById("rules-list");
+        const strategyForm = document.getElementById("strategy-form");
+        const ruleCategory = document.getElementById("rule-category");
+        const ruleText = document.getElementById("rule-text");
+
+        const hudGold = document.getElementById("hud-gold");
+        const hudTick = document.getElementById("hud-tick");
+        const hudXp = document.getElementById("hud-xp");
+        const gridBoard = document.getElementById("grid-board");
+        const battleLog = document.getElementById("battle-log");
+        const boardHint = document.getElementById("board-hint");
+        const btnToggleBattle = document.getElementById("btn-toggle-battle");
+        const btnClearOrder = document.getElementById("btn-clear-order");
+        const btnResetBattle = document.getElementById("btn-reset-battle");
+        const btnRunSim = document.getElementById("btn-run-sim");
+        const simResult = document.getElementById("sim-result");
+
+        function logEvento(testo) {
+            const riga = document.createElement("div");
+            riga.textContent = `• ${testo}`;
+            battleLog.appendChild(riga);
+            battleLog.scrollTop = battleLog.scrollHeight;
+        }
+
+        function getUnitAt(r, c) {
+            return unita.find((u) => u.hp > 0 && u.r === r && u.c === c) || null;
+        }
+
+        function aggiornaHud() {
+            hudGold.textContent = String(oro);
+            hudTick.textContent = `${secondiAlProssimoTick}s`;
+            hudXp.textContent = `${xpUtente} / ${XP_PER_RANK}`;
+            btnToggleBattle.textContent = battagliaAttiva ? "Pausa Battaglia" : "Avvia Battaglia";
+        }
+
+        function spawnNemiciIniziali() {
+            const preset = [
+                { tipo: "fanteria", r: 0, c: 5 },
+                { tipo: "bersaglieri", r: 2, c: 6 },
+                { tipo: "alpini", r: 4, c: 6 },
+                { tipo: "mezzi_pesanti", r: 6, c: 5 }
+            ];
+            preset.forEach((p) => {
+                const spec = TROOP_SPECS[p.tipo];
+                unita.push({
+                    id: "enemy-" + (unitaContatore++),
+                    fazione: "enemy",
+                    tipo: p.tipo,
+                    nome: spec.nome,
+                    tag: spec.tag,
+                    hp: spec.hp,
+                    atk: spec.atk,
+                    speed: spec.speed,
+                    moveIntervalTicks: spec.moveIntervalTicks,
+                    r: p.r,
+                    c: p.c,
+                    targetR: 3,
+                    targetC: 0
+                });
+            });
+        }
+
+        function resetBattaglia() {
+            battagliaAttiva = false;
+            battagliaConclusa = false;
+            tickCount = 0;
+            secondiAlProssimoTick = 5;
+            oro = 500;
+            unitaSelezionataId = null;
+            unita = [];
+            battleLog.innerHTML = "";
+            spawnNemiciIniziali();
+            logEvento("Nuova battaglia pronta: hai 500 oro e ricevi +50 oro ogni 5 secondi.");
+            aggiornaHud();
+            renderGriglia();
+        }
+
+        function renderGriglia() {
+            gridBoard.innerHTML = "";
+            const unitaSelezionata = unita.find((u) => u.id === unitaSelezionataId && u.hp > 0) || null;
+
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = document.createElement("div");
+                    cell.className = "cell";
+                    const occupante = getUnitAt(r, c);
+
+                    if (occupante) {
+                        cell.classList.add(occupante.fazione === "ally" ? "unit-ally" : "unit-enemy");
+                        if (unitaSelezionata && occupante.id === unitaSelezionata.id) {
+                            cell.classList.add("selected-unit");
+                        }
+
+                        const lbl = document.createElement("div");
+                        lbl.className = "unit-label";
+                        lbl.textContent = `${occupante.fazione === "ally" ? "★" : "☠"} ${occupante.tag}`;
+
+                        const hpEl = document.createElement("div");
+                        hpEl.className = "unit-hp";
+                        hpEl.textContent = `${Math.max(0, Math.round(occupante.hp))} HP`;
+
+                        cell.appendChild(lbl);
+                        cell.appendChild(hpEl);
+                    } else if (unitaSelezionata && unitaSelezionata.fazione === "ally") {
+                        cell.classList.add("target-cell");
+                    }
+
+                    cell.addEventListener("click", () => gestisciClickCella(r, c));
+                    gridBoard.appendChild(cell);
+                }
+            }
+        }
+
+        function gestisciClickCella(r, c) {
+            if (battagliaConclusa) {
+                logEvento("La battaglia è terminata: clicca 'Nuova Battaglia' per rigiocare.");
+                return;
+            }
+
+            const occupante = getUnitAt(r, c);
+            const unitaSelezionata = unita.find((u) => u.id === unitaSelezionataId && u.hp > 0) || null;
+
+            if (occupante && occupante.fazione === "ally") {
+                unitaSelezionataId = occupante.id;
+                boardHint.textContent = `Selezionato ${occupante.nome}. Clicca una casella libera per impostare la direzione.`;
+                renderGriglia();
+                return;
+            }
+
+            if (unitaSelezionata && unitaSelezionata.fazione === "ally" && !occupante) {
+                unitaSelezionata.targetR = r;
+                unitaSelezionata.targetC = c;
+                logEvento(`${unitaSelezionata.nome} impostato verso casella (${r + 1}, ${c + 1}).`);
+                unitaSelezionataId = null;
+                boardHint.textContent = "Rotta impostata. Avanza di 1 passo (o 2 per i bersaglieri) ogni 5 secondi.";
+                renderGriglia();
+                return;
+            }
+
+            if (!occupante) {
+                const spec = TROOP_SPECS[truppaSelezionataPerCompra];
+                if (oro < spec.costo) {
+                    logEvento(`Oro insufficiente per ${spec.nome} (servono ${spec.costo} oro).`);
+                    return;
+                }
+                oro -= spec.costo;
+                const nuova = {
+                    id: "ally-" + (unitaContatore++),
+                    fazione: "ally",
+                    tipo: truppaSelezionataPerCompra,
+                    nome: spec.nome,
+                    tag: spec.tag,
+                    hp: spec.hp,
+                    atk: spec.atk,
+                    speed: spec.speed,
+                    moveIntervalTicks: spec.moveIntervalTicks,
+                    r,
+                    c,
+                    targetR: r,
+                    targetC: GRID_SIZE - 1
+                };
+                unita.push(nuova);
+                logEvento(`Schierato ${spec.nome} in (${r + 1}, ${c + 1}) per ${spec.costo} oro.`);
+                aggiornaHud();
+                renderGriglia();
+            }
+        }
+
+        function passoVersoDestinazione(u) {
+            for (let s = 0; s < u.speed; s++) {
+                const dr = Math.sign(u.targetR - u.r);
+                const dc = Math.sign(u.targetC - u.c);
+                if (dr === 0 && dc === 0) break;
+
+                const candidati = [];
+                if (dr !== 0) candidati.push([u.r + dr, u.c]);
+                if (dc !== 0) candidati.push([u.r, u.c + dc]);
+                if (dr !== 0 && dc !== 0) candidati.push([u.r + dr, u.c + dc]);
+
+                let mosso = false;
+                for (const [nr, nc] of candidati) {
+                    if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !getUnitAt(nr, nc)) {
+                        u.r = nr;
+                        u.c = nc;
+                        mosso = true;
+                        break;
+                    }
+                }
+                if (!mosso) break;
+            }
+        }
+
+        function sonoAdiacenti(a, b) {
+            return Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c)) === 1;
+        }
+
+        async function salvaProgressoSuFirestore(xpAggiunti, vittoria) {
+            if (!utenteCorrente) return;
+            xpUtente += xpAggiunti;
+            if (vittoria) vittorieUtente += 1;
+            aggiornaHud();
+
+            try {
+                await setDoc(
+                    doc(db, "users", utenteCorrente.uid),
+                    {
+                        xp: xpUtente,
+                        vittorieBattaglia: vittorieUtente
+                    },
+                    { merge: true }
+                );
+            } catch {
+                // Ignora errori se il profilo non è scrivibile
+            }
+        }
+
+        async function eseguiTickBattaglia() {
+            if (battagliaConclusa) return;
+
+            tickCount += 1;
+            oro += 50;
+
+            // Aggiorna rotta automatica dei nemici verso l'alleato più vicino
+            const vivi = unita.filter((u) => u.hp > 0);
+            const alleatiVivi = vivi.filter((u) => u.fazione === "ally");
+            const nemiciVivi = vivi.filter((u) => u.fazione === "enemy");
+
+            nemiciVivi.forEach((n) => {
+                if (alleatiVivi.length > 0) {
+                    let best = alleatiVivi[0];
+                    let bestDist = Math.abs(best.r - n.r) + Math.abs(best.c - n.c);
+                    for (const a of alleatiVivi) {
+                        const d = Math.abs(a.r - n.r) + Math.abs(a.c - n.c);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            best = a;
+                        }
+                    }
+                    n.targetR = best.r;
+                    n.targetC = best.c;
+                }
+            });
+
+            // Movimento in base alla cadenza della truppa (ogni 5s per veloci/normali, ogni 10s per lenti/mezzi pesanti)
+            vivi.forEach((u) => {
+                if (u.hp <= 0) return;
+                if (tickCount % u.moveIntervalTicks === 0) {
+                    passoVersoDestinazione(u);
+                }
+            });
+
+            // Scontri tra unità in caselle confinanti
+            const aggiornate = unita.filter((u) => u.hp > 0);
+            const danniSubiti = new Map();
+
+            for (let i = 0; i < aggiornate.length; i++) {
+                const a = aggiornate[i];
+                for (let j = i + 1; j < aggiornate.length; j++) {
+                    const b = aggiornate[j];
+                    if (a.fazione !== b.fazione && sonoAdiacenti(a, b)) {
+                        danniSubiti.set(a.id, (danniSubiti.get(a.id) || 0) + b.atk);
+                        danniSubiti.set(b.id, (danniSubiti.get(b.id) || 0) + a.atk);
+                    }
+                }
+            }
+
+            if (danniSubiti.size > 0) {
+                danniSubiti.forEach((dmg, id) => {
+                    const target = unita.find((u) => u.id === id);
+                    if (target) {
+                        target.hp -= dmg;
+                    }
+                });
+                logEvento(`Scontro in corso: inflitti e subiti danni tra unità confinanti.`);
+            }
+
+            unita = unita.filter((u) => u.hp > 0);
+
+            const rimastiAlleati = unita.filter((u) => u.fazione === "ally").length;
+            const rimastiNemici = unita.filter((u) => u.fazione === "enemy").length;
+
+            if (rimastiNemici === 0 && tickCount > 1) {
+                battagliaAttiva = false;
+                battagliaConclusa = true;
+                logEvento("Vittoria della Brigata! +45 XP assegnati.");
+                await salvaProgressoSuFirestore(45, true);
+            } else if (rimastiAlleati === 0 && tickCount > 1) {
+                battagliaAttiva = false;
+                battagliaConclusa = true;
+                logEvento("Sconfitta sul campo. +10 XP di esperienza maturati.");
+                await salvaProgressoSuFirestore(10, false);
+            }
+
+            aggiornaHud();
+            renderGriglia();
+        }
+
+        function avviaLoop() {
+            if (loopTimer) clearInterval(loopTimer);
+            loopTimer = setInterval(async () => {
+                if (!battagliaAttiva || battagliaConclusa) return;
+                secondiAlProssimoTick -= 1;
+                if (secondiAlProssimoTick <= 0) {
+                    secondiAlProssimoTick = 5;
+                    await eseguiTickBattaglia();
+                } else {
+                    aggiornaHud();
+                }
+            }, 1000);
+        }
+
+        async function eseguiSimulazioneSevera() {
+            const alleati = unita.filter((u) => u.fazione === "ally");
+            if (alleati.length === 0) {
+                simResult.textContent = "0/10 Stelle • +0 XP: non hai schierato alcuna truppa sulla griglia.";
+                return;
+            }
+
+            const tipiUnici = new Set(alleati.map((u) => u.tipo)).size;
+            const forzaTotale = alleati.reduce((acc, u) => acc + u.atk + u.hp * 0.25, 0);
+
+            // Valutazione severa su scala 0-10
+            let stelle = 1;
+            if (forzaTotale >= 140) stelle += 1;
+            if (forzaTotale >= 280) stelle += 1;
+            if (forzaTotale >= 460) stelle += 1;
+            if (forzaTotale >= 680) stelle += 1;
+            if (forzaTotale >= 920) stelle += 1;
+            if (tipiUnici >= 2) stelle += 1;
+            if (tipiUnici >= 3) stelle += 1;
+            if (oro >= 120 && alleati.length >= 3) stelle += 1;
+            if (forzaTotale >= 1300 && tipiUnici >= 3) stelle += 1;
+
+            stelle = Math.max(0, Math.min(10, stelle));
+            const xpGuadagnati = STAR_TO_XP[stelle] ?? 0;
+
+            await salvaProgressoSuFirestore(xpGuadagnati, false);
+
+            simResult.textContent =
+                `Valutazione severa: ${stelle}/10 Stelle • +${xpGuadagnati} XP (Totale: ${xpUtente}/${XP_PER_RANK} XP per il prossimo grado).`;
+        }
+
+        function ascoltaStrategieERegole() {
+            const q = query(collection(db, "strategie_regole"), orderBy("timestamp", "desc"));
+            onSnapshot(
+                q,
+                (snap) => {
+                    if (snap.empty) {
+                        rulesList.innerHTML = '<p class="board-hint">Nessuna strategia o regola pubblicata al momento.</p>';
+                        return;
+                    }
+                    rulesList.innerHTML = "";
+                    snap.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        const card = document.createElement("article");
+                        card.className = "rule-card";
+
+                        const head = document.createElement("div");
+                        head.className = "rule-head";
+                        head.textContent = `${d.categoria || "Strategia"} • ${d.autore || "Comando"}`;
+
+                        const body = document.createElement("p");
+                        body.className = "rule-body";
+                        body.textContent = d.testo || "";
+
+                        card.appendChild(head);
+                        card.appendChild(body);
+                        rulesList.appendChild(card);
+                    });
+                },
+                () => {
+                    rulesList.innerHTML = '<p class="board-hint">Impossibile caricare strategie e regole da Firestore.</p>';
+                }
+            );
+        }
+
+        strategyForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!utenteCorrente || !STRATEGY_AUTHOR_UIDS.has(utenteCorrente.uid)) {
+                alert("Solo gli UID autorizzati possono pubblicare strategie e regole.");
+                return;
+            }
+            const testo = ruleText.value.trim();
+            if (!testo) return;
+
+            await addDoc(collection(db, "strategie_regole"), {
+                categoria: ruleCategory.value,
+                testo,
+                autore: nomeUtente,
+                userId: utenteCorrente.uid,
+                timestamp: serverTimestamp()
+            });
+            ruleText.value = "";
+        });
+
+        document.querySelectorAll(".troop-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                truppaSelezionataPerCompra = btn.dataset.troop;
+                unitaSelezionataId = null;
+                document.querySelectorAll(".troop-btn").forEach((b) => {
+                    b.classList.toggle("active", b === btn);
+                });
+                boardHint.textContent = `Selezionato: ${TROOP_SPECS[truppaSelezionataPerCompra].nome}. Clicca una casella libera per schierarlo.`;
+                renderGriglia();
+            });
+        });
+
+        btnToggleBattle.addEventListener("click", () => {
+            if (battagliaConclusa) return;
+            battagliaAttiva = !battagliaAttiva;
+            logEvento(battagliaAttiva ? "Battaglia avviata." : "Battaglia in pausa.");
+            aggiornaHud();
+        });
+
+        btnClearOrder.addEventListener("click", () => {
+            unitaSelezionataId = null;
+            renderGriglia();
+        });
+
+        btnResetBattle.addEventListener("click", resetBattaglia);
+        btnRunSim.addEventListener("click", eseguiSimulazioneSevera);
+
+        onAuthStateChanged(auth, async (user) => {
+            utenteCorrente = user;
+            if (!user) {
+                strategyForm.classList.remove("visible");
+                xpUtente = 0;
+                vittorieUtente = 0;
+                aggiornaHud();
+                return;
+            }
+
+            const canPublish = STRATEGY_AUTHOR_UIDS.has(user.uid);
+            strategyForm.classList.toggle("visible", canPublish);
+
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) {
+                    const d = snap.data() || {};
+                    const nick = (d.username || d.displayName || "").trim();
+                    if (nick && nick.toLowerCase() !== "centrale") {
+                        nomeUtente = nick;
+                    }
+                    if (typeof d.xp === "number") xpUtente = d.xp;
+                    if (typeof d.vittorieBattaglia === "number") vittorieUtente = d.vittorieBattaglia;
+                }
+            } catch {
+                // Mantiene valori predefiniti
+            }
+            aggiornaHud();
+        });
+
+        resetBattaglia();
+        avviaLoop();
+        ascoltaStrategieERegole();
+    </script>
+</body>
+</html>
