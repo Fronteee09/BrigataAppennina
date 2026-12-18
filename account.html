@@ -70,6 +70,12 @@
             color: #d1d5db;
         }
 
+        .optional-tag {
+            font-size: 0.8em;
+            color: #9ca3af;
+            font-weight: normal;
+        }
+
         input, textarea {
             width: 100%;
             padding: 12px;
@@ -105,6 +111,16 @@
 
         .btn-primary:hover {
             background-color: #00b359;
+        }
+
+        .btn-outline {
+            background-color: rgba(0, 0, 0, 0.35);
+            color: #e5e7eb;
+            border: 1px solid #008c45;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(0, 140, 69, 0.25);
         }
 
         .btn-danger {
@@ -184,16 +200,22 @@
             <h1 id="form-title">Accedi alla Brigata</h1>
             
             <div class="form-group">
-                <label for="username">Nickname Recluta</label>
+                <label for="username">Nickname Recluta *</label>
                 <input type="text" id="username" placeholder="Garibaldi1861" required>
             </div>
 
             <div class="form-group">
-                <label for="password">Password</label>
+                <label for="email">Email <span class="optional-tag">(facoltativa — utile per reset password)</span></label>
+                <input type="email" id="email" placeholder="recluta@esempio.it">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
                 <input type="password" id="password" placeholder="••••••••" required>
             </div>
 
-            <button class="btn btn-primary" id="btn-auth">Accedi</button>
+            <button type="button" class="btn btn-primary" id="btn-auth">Accedi</button>
+            <button type="button" class="btn btn-outline" id="btn-reset-password">Reset Password</button>
 
             <p class="toggle-text" id="toggle-auth">Non hai un account? Registrati qui.</p>
         </div>
@@ -214,17 +236,17 @@
                 <div class="form-group">
                     <label for="annuncio-text">Nuovo Annuncio della Brigata</label>
                     <textarea id="annuncio-text" rows="3" placeholder="Scrivi un annuncio ufficiale..."></textarea>
-                    <button class="btn btn-primary" id="btn-pubblica-annuncio">Pubblica Annuncio</button>
+                    <button type="button" class="btn btn-primary" id="btn-pubblica-annuncio">Pubblica Annuncio</button>
                 </div>
 
                 <div class="form-group" style="margin-top: 15px;">
                     <label for="block-uid">Blocca Utente (Inserisci UID o Nickname)</label>
                     <input type="text" id="block-uid" placeholder="UID o Nome Utente">
-                    <button class="btn btn-danger" id="btn-blocca-utente">Blocca Utente</button>
+                    <button type="button" class="btn btn-danger" id="btn-blocca-utente">Blocca Utente</button>
                 </div>
             </div>
 
-            <button class="btn btn-danger" id="btn-logout" style="margin-top: 20px;">Disconnetti</button>
+            <button type="button" class="btn btn-danger" id="btn-logout" style="margin-top: 20px;">Disconnetti</button>
         </div>
 
         <a href="index.html" class="back-link">← Torna alla Home</a>
@@ -236,7 +258,8 @@
         import { 
             getAuth, 
             signInWithEmailAndPassword, 
-            createUserWithEmailAndPassword, 
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
             updateProfile,
             signOut, 
             onAuthStateChanged 
@@ -245,7 +268,8 @@
             getFirestore, 
             collection, 
             addDoc, 
-            setDoc, 
+            setDoc,
+            getDoc,
             doc, 
             serverTimestamp 
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -272,8 +296,10 @@
         const authContainer = document.getElementById('auth-container');
         const userInfo = document.getElementById('user-info');
         const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
         const passwordInput = document.getElementById('password');
         const btnAuth = document.getElementById('btn-auth');
+        const btnResetPassword = document.getElementById('btn-reset-password');
         const btnLogout = document.getElementById('btn-logout');
         const toggleAuth = document.getElementById('toggle-auth');
         const formTitle = document.getElementById('form-title');
@@ -283,6 +309,43 @@
         const btnPubblicaAnnuncio = document.getElementById('btn-pubblica-annuncio');
         const btnBloccaUtente = document.getElementById('btn-blocca-utente');
 
+        function isCentrale(val) {
+            if (!val || typeof val !== "string") return false;
+            return val.trim().replace(/^@+/, "").toLowerCase() === "centrale";
+        }
+
+        function sanitizeNickname(raw) {
+            if (!raw || typeof raw !== "string") return "";
+            const trimmed = raw.trim();
+            if (!trimmed || isCentrale(trimmed)) return "";
+            return trimmed;
+        }
+
+        function getInternalEmail(username) {
+            const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+            const finalUser = cleanUser.length > 0 ? cleanUser : "user" + Date.now();
+            return `${finalUser}@brigataappennina.com`;
+        }
+
+        function resolveAuthEmail(username, optionalEmail) {
+            const cleanEmail = (optionalEmail || "").trim();
+            if (cleanEmail) return cleanEmail;
+            return getInternalEmail(username);
+        }
+
+        async function salvaProfiloUtente(uid, nickname, emailReale) {
+            const safeNick = sanitizeNickname(nickname) || "Recluta";
+            const payload = {
+                username: safeNick,
+                displayName: safeNick,
+                updatedAt: serverTimestamp()
+            };
+            if (emailReale) {
+                payload.email = emailReale;
+            }
+            await setDoc(doc(db, "users", uid), payload, { merge: true });
+        }
+
         // Switch tra Login e Registrazione
         toggleAuth.addEventListener('click', () => {
             isLogin = !isLogin;
@@ -291,43 +354,95 @@
             toggleAuth.textContent = isLogin ? "Non hai un account? Registrati qui." : "Hai già un account? Accedi.";
         });
 
-        function getInternalEmail(username) {
-            const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-            const finalUser = cleanUser.length > 0 ? cleanUser : "user" + Date.now();
-            return `${finalUser}@brigataappennina.com`;
-        }
-
         // Login / Registrazione
         btnAuth.addEventListener('click', async () => {
-            const username = usernameInput.value.trim();
+            const rawNick = usernameInput.value.trim();
+            const optionalEmail = emailInput.value.trim();
             const password = passwordInput.value;
 
-            if (!username || !password) {
+            if (!rawNick || !password) {
                 alert("Compila sia il Nickname che la Password!");
                 return;
             }
 
-            const fakeEmail = getInternalEmail(username);
+            if (isCentrale(rawNick)) {
+                alert("Il nickname 'centrale' non è consentito. Scegli un altro nickname.");
+                return;
+            }
+
+            const loginEmail = resolveAuthEmail(rawNick, optionalEmail);
 
             try {
                 if (isLogin) {
-                    await signInWithEmailAndPassword(auth, fakeEmail, password);
+                    const cred = await signInWithEmailAndPassword(auth, loginEmail, password);
+                    await salvaProfiloUtente(cred.user.uid, rawNick, optionalEmail);
                 } else {
-                    const userCredential = await createUserWithEmailAndPassword(auth, fakeEmail, password);
+                    const userCredential = await createUserWithEmailAndPassword(auth, loginEmail, password);
                     await updateProfile(userCredential.user, {
-                        displayName: username
+                        displayName: rawNick
                     });
+                    await salvaProfiloUtente(userCredential.user.uid, rawNick, optionalEmail);
                     window.location.reload();
                 }
             } catch (error) {
                 if (error.code === 'auth/email-already-in-use') {
-                    alert("Questo nickname è già stato preso da un'altra recluta!");
+                    alert("Questo nickname o questa email sono già stati presi da un altro account!");
                 } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
-                    alert("Nickname o password errati.");
+                    alert("Nickname, email o password errati.");
                 } else if (error.code === 'auth/weak-password') {
                     alert("La password deve contenere almeno 6 caratteri.");
+                } else if (error.code === 'auth/invalid-email') {
+                    alert("Inserisci un indirizzo email valido oppure lascialo vuoto.");
                 } else {
                     alert("Errore: " + error.message);
+                }
+            }
+        });
+
+        // Reset Password
+        btnResetPassword.addEventListener('click', async () => {
+            const rawNick = usernameInput.value.trim();
+            const optionalEmail = emailInput.value.trim();
+
+            if (!optionalEmail && !rawNick) {
+                alert("Inserisci la tua Email (oppure il tuo Nickname) per inviare il reset password.");
+                return;
+            }
+
+            let targetEmail = optionalEmail;
+
+            if (!targetEmail && rawNick) {
+                try {
+                    const currentUser = auth.currentUser;
+                    if (currentUser) {
+                        const snap = await getDoc(doc(db, "users", currentUser.uid));
+                        if (snap.exists() && snap.data().email) {
+                            targetEmail = snap.data().email;
+                        }
+                    }
+                } catch {
+                    // Fallback sotto
+                }
+                if (!targetEmail) {
+                    targetEmail = getInternalEmail(rawNick);
+                }
+            }
+
+            if (targetEmail.endsWith("@brigataappennina.com")) {
+                alert("Per ricevere l'email di reset password devi aver inserito un'email reale nel campo Email.");
+                return;
+            }
+
+            try {
+                await sendPasswordResetEmail(auth, targetEmail);
+                alert(`Email di reset password inviata a ${targetEmail}! Controlla anche la cartella spam.`);
+            } catch (error) {
+                if (error.code === 'auth/user-not-found') {
+                    alert("Nessun account trovato con questa email.");
+                } else if (error.code === 'auth/invalid-email') {
+                    alert("Indirizzo email non valido.");
+                } else {
+                    alert("Errore durante l'invio del reset password: " + error.message);
                 }
             }
         });
@@ -338,9 +453,10 @@
             if (!testo) return alert("Scrivi prima il testo dell'annuncio!");
 
             try {
+                const autoreNome = sanitizeNickname(auth.currentUser.displayName) || "Fronte ★";
                 await addDoc(collection(db, "annunci"), {
                     testo: testo,
-                    autore: auth.currentUser.displayName || "Fronte ★",
+                    autore: autoreNome,
                     timestamp: serverTimestamp()
                 });
                 alert("Annuncio pubblicato con successo!");
@@ -371,11 +487,23 @@
         btnLogout.addEventListener('click', () => signOut(auth));
 
         // Controllo Stato Autenticazione e Ruolo Admin
-        onAuthStateChanged(auth, (user) => {
+        onAuthStateChanged(auth, async (user) => {
             if (user) {
                 authContainer.style.display = 'none';
                 userInfo.style.display = 'block';
-                document.getElementById('user-name').textContent = user.displayName || usernameInput.value;
+
+                let displayNick = sanitizeNickname(user.displayName) || sanitizeNickname(usernameInput.value);
+                try {
+                    const snap = await getDoc(doc(db, "users", user.uid));
+                    if (snap.exists()) {
+                        const docNick = sanitizeNickname(snap.data().username) || sanitizeNickname(snap.data().displayName);
+                        if (docNick) displayNick = docNick;
+                    }
+                } catch {
+                    // Usa il valore già risolto
+                }
+
+                document.getElementById('user-name').textContent = displayNick || "Recluta";
 
                 // Verifica se l'utente loggato è l'Admin tramite UID
                 if (user.uid === ADMIN_UID) {
