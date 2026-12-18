@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradi - Brigata Appennina ★</title>
+    <link rel="icon" type="image/png" href="sfondoba.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            color: #ffffff;
+            background-color: #0b1a0e;
+            position: relative;
+            padding: 16px;
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('sfondoba.png');
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) opacity(0.3);
+            transform: scale(1.05);
+            z-index: -1;
+        }
+
+        .page-wrap {
+            max-width: 1080px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            background: rgba(15, 35, 20, 0.92);
+            border-bottom: 2px solid #008c45;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            backdrop-filter: blur(5px);
+        }
+
+        header h1 {
+            font-size: 1.35em;
+            color: #ffffff;
+        }
+
+        .back-btn {
+            background-color: #008c45;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #00b359;
+        }
+
+        .panel {
+            background: rgba(15, 35, 20, 0.88);
+            border: 2px solid #008c45;
+            border-radius: 16px;
+            padding: 18px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Profilo in alto */
+        .profile-banner {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .profile-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .profile-identity {
+            font-size: 1.35em;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 0.4px;
+        }
+
+        .profile-rank-badge {
+            background: rgba(0, 140, 69, 0.3);
+            border: 1px solid #00b359;
+            color: #a7f3d0;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .profile-meta-line {
+            font-size: 0.95em;
+            color: #e5e7eb;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .profile-meta-line strong {
+            color: #34d399;
+        }
+
+        /* Box Specialità e Reparto */
+        .box-title {
+            font-size: 1.05em;
+            color: #34d399;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .loadout-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #d1d5db;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #008c45;
+            background-color: rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            font-size: 0.95em;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #00b359;
+        }
+
+        .loadout-actions {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save {
+            background-color: #008c45;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.92em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-save:hover:not(:disabled) {
+            background-color: #00b359;
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-note {
+            font-size: 0.85em;
+            color: #cbd5e1;
+        }
+
+        /* Dettaglio grado selezionato */
+        .rank-detail-box {
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            border-left: 5px solid #00b359;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .rank-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .rank-detail-title {
+            font-size: 1.15em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .rank-detail-req {
+            font-size: 0.85em;
+            color: #fde047;
+            font-weight: bold;
+        }
+
+        .rank-detail-desc {
+            font-size: 0.94em;
+            color: #e5e7eb;
+            line-height: 1.5;
+        }
+
+        /* Griglia Gradi */
+        .ranks-section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .ranks-sub {
+            font-size: 0.85em;
+            color: #9ca3af;
+        }
+
+        .ranks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 10px;
+        }
+
+        .rank-card {
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(0, 140, 69, 0.4);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: left;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .rank-card:hover {
+            border-color: #00b359;
+            background: rgba(0, 140, 69, 0.22);
+            transform: translateY(-1px);
+        }
+
+        .rank-card.selected {
+            border-color: #fde047;
+            background: rgba(0, 140, 69, 0.32);
+        }
+
+        .rank-card.current-rank {
+            box-shadow: inset 0 0 0 1px #34d399;
+        }
+
+        .rank-glyph {
+            font-size: 1em;
+            color: #34d399;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .rank-name {
+            font-size: 0.96em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .rank-cat {
+            font-size: 0.75em;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 720px) {
+            .loadout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-image"></div>
+
+    <div class="page-wrap">
+        <header>
+            <h1>🎖️ Gradi Brigata Appennina ★</h1>
+            <a href="index.html" class="back-btn">← Home</a>
+        </header>
+
+        <!-- Profilo in alto -->
+        <section class="panel profile-banner" id="profile-banner">
+            <div class="profile-top-row">
+                <div class="profile-identity" id="profile-identity">Recluta › Soldato</div>
+                <div class="profile-rank-badge" id="profile-wins-badge">Vittorie battaglia: 0</div>
+            </div>
+            <div class="profile-meta-line">
+                <div>Specialità: <strong id="profile-specialita">Fuciliere</strong></div>
+                <div>Reparto: <strong id="profile-reparto">Fanteria</strong></div>
+            </div>
+        </section>
+
+        <!-- Box Specialità e Reparto -->
+        <section class="panel">
+            <h2 class="box-title">Inquadramento Operativo</h2>
+            <div class="loadout-grid">
+                <div class="field-group">
+                    <label for="select-specialita">Specialità</label>
+                    <select id="select-specialita">
+                        <option value="Supporto">Supporto</option>
+                        <option value="Assalto">Assalto</option>
+                        <option value="Distanza">Distanza</option>
+                        <option value="Medico">Medico</option>
+                        <option value="Ufficiale">Ufficiale</option>
+                        <option value="Fuciliere">Fuciliere</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="select-reparto">Reparto</label>
+                    <select id="select-reparto">
+                        <option value="Alpini">Alpini</option>
+                        <option value="Boschivi">Boschivi</option>
+                        <option value="Bersaglieri">Bersaglieri</option>
+                        <option value="Fanteria">Fanteria</option>
+                        <option value="Mezzi pesanti">Mezzi pesanti</option>
+                        <option value="Trincea e infrastrutture">Trincea e infrastrutture</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="loadout-actions">
+                <button type="button" class="btn-save" id="btn-save-loadout">Salva Specialità e Reparto</button>
+                <span class="status-note" id="loadout-status">Accesso non rilevato: le modifiche restano in locale finché non accedi.</span>
+            </div>
+        </section>
+
+        <!-- Gradi Esercito Italiano -->
+        <section class="panel">
+            <div class="ranks-section-head">
+                <h2 class="box-title" style="margin-bottom: 0;">Gradi dell'Esercito Italiano</h2>
+                <span class="ranks-sub">Clicca su un grado per leggere descrizione e requisiti</span>
+            </div>
+
+            <div class="rank-detail-box" id="rank-detail-box">
+                <div class="rank-detail-header">
+                    <div class="rank-detail-title" id="detail-title">› Soldato</div>
+                    <div class="rank-detail-req" id="detail-req">Grado iniziale • 0 vittorie</div>
+                </div>
+                <p class="rank-detail-desc" id="detail-desc">
+                    Grado d'ingresso nella truppa. Rappresenta il primo inquadramento operativo e l'avvio dell'addestramento di base.
+                </p>
+            </div>
+
+            <div class="ranks-grid" id="ranks-grid"></div>
+        </section>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5qGXb79oKl2hlo2NuetFuJYQGJvUKggI",
+            authDomain: "brigataappennina.firebaseapp.com",
+            projectId: "brigataappennina",
+            storageBucket: "brigataappennina.firebasestorage.app",
+            messagingSenderId: "122974690609",
+            appId: "1:122974690609:web:8ab3b6c074e7200155a410",
+            measurementId: "G-2CNSSGXSYG"
+        };
+
+        const SPECIALITA_VALIDA = new Set([
+            "Supporto",
+            "Assalto",
+            "Distanza",
+            "Medico",
+            "Ufficiale",
+            "Fuciliere"
+        ]);
+
+        const REPARTI_VALIDI = new Set([
+            "Alpini",
+            "Boschivi",
+            "Bersaglieri",
+            "Fanteria",
+            "Mezzi pesanti",
+            "Trincea e infrastrutture"
+        ]);
+
+        const GRADI_ESERCITO = [
+            {
+                id: "soldato",
+                nome: "Soldato",
+                categoria: "Truppa",
+                simbolo: "›",
+                vittorieRichieste: 0,
+                tempoStimato: "Immediato (grado iniziale)",
+                descrizione: "Grado base dell'Esercito Italiano. Costituisce il primo gradino della truppa e l'ingresso formale nel servizio operativo."
+            },
+            {
+                id: "caporale",
+                nome: "Caporale",
+                categoria: "Graduati",
+                simbolo: "››",
+                vittorieRichieste: 1,
+                tempoStimato: "1–3 mesi / 1 vittoria",
+                descrizione: "Primo grado dei graduati di truppa. Indica l'acquisizione delle prime nozioni di disciplina e coordinamento di piccoli gruppi."
+            },
+            {
+                id: "caporale-maggiore",
+                nome: "Caporale maggiore",
+                categoria: "Graduati",
+                simbolo: "»",
+                vittorieRichieste: 2,
+                tempoStimato: "3–6 mesi / 2 vittorie",
+                descrizione: "Graduato con maggiore esperienza pratica sul campo, spesso impiegato come riferimento per i soldati più recenti."
+            },
+            {
+                id: "caporale-maggiore-scelto",
+                nome: "Caporale maggiore scelto",
+                categoria: "Graduati",
+                simbolo: "»›",
+                vittorieRichieste: 4,
+                tempoStimato: "6–12 mesi / 4 vittorie",
+                descrizione: "Graduato anziano che affianca la linea di comando in attività operative e addestrative continuative."
+            },
+            {
+                id: "caporale-maggiore-capo",
+                nome: "Caporale maggiore capo",
+                categoria: "Graduati",
+                simbolo: "❯",
+                vittorieRichieste: 6,
+                tempoStimato: "1–2 anni / 6 vittorie",
+                descrizione: "Graduato esperto con consolidata continuità di servizio e affidabilità nelle procedure di reparto."
+            },
+            {
+                id: "caporale-maggiore-capo-scelto",
+                nome: "Caporale maggiore capo scelto",
+                categoria: "Graduati",
+                simbolo: "❯›",
+                vittorieRichieste: 9,
+                tempoStimato: "2–3 anni / 9 vittorie",
+                descrizione: "Grado apicale dei graduati. Unisce anzianità operativa e padronanza tecnica nelle attività di squadra."
+            },
+            {
+                id: "caporale-maggiore-capo-scelto-qs",
+                nome: "Caporale maggiore capo scelto qualifica speciale",
+                categoria: "Graduati",
+                simbolo: "❯❯",
+                vittorieRichieste: 12,
+                tempoStimato: "3+ anni / 12 vittorie",
+                descrizione: "Qualifica speciale riservata ai graduati più esperti e meritevoli per continuità e rendimento."
+            },
+            {
+                id: "sergente",
+                nome: "Sergente",
+                categoria: "Ruolo Sergenti",
+                simbolo: "❯❯ ★",
+                vittorieRichieste: 15,
+                tempoStimato: "Corso / 15 vittorie",
+                descrizione: "Primo grado del ruolo sergenti. Segna il passaggio a funzioni di comando diretto di squadra e controllo esecutivo."
+            },
+            {
+                id: "sergente-maggiore",
+                nome: "Sergente maggiore",
+                categoria: "Ruolo Sergenti",
+                simbolo: "❯❯ ★★",
+                vittorieRichieste: 19,
+                tempoStimato: "Anzianità / 19 vittorie",
+                descrizione: "Sottufficiale con esperienza consolidata nella gestione del personale e nella conduzione tattica di base."
+            },
+            {
+                id: "sergente-maggiore-capo",
+                nome: "Sergente maggiore capo",
+                categoria: "Ruolo Sergenti",
+                simbolo: "❯❯ ★★★",
+                vittorieRichieste: 24,
+                tempoStimato: "Anzianità / 24 vittorie",
+                descrizione: "Sergente maggiore con ruolo di primo piano nell'addestramento e nell'organizzazione quotidiana del reparto."
+            },
+            {
+                id: "sergente-maggiore-capo-qs",
+                nome: "Sergente maggiore capo qualifica speciale",
+                categoria: "Ruolo Sergenti",
+                simbolo: "❯❯ ★★★✦",
+                vittorieRichieste: 29,
+                tempoStimato: "Qualifica / 29 vittorie",
+                descrizione: "Massima espressione del ruolo sergenti, riconosciuta per competenza tecnica e guida costante."
+            },
+            {
+                id: "maresciallo",
+                nome: "Maresciallo",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ✪",
+                vittorieRichieste: 34,
+                tempoStimato: "Formazione / 34 vittorie",
+                descrizione: "Grado d'ingresso nel ruolo marescialli, orientato al comando di plotone, alla logistica e al supporto specialistico."
+            },
+            {
+                id: "maresciallo-ordinario",
+                nome: "Maresciallo ordinario",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ✪★",
+                vittorieRichieste: 40,
+                tempoStimato: "Avanzamento / 40 vittorie",
+                descrizione: "Maresciallo con responsabilità operative e gestionali crescenti all'interno delle unità."
+            },
+            {
+                id: "maresciallo-capo",
+                nome: "Maresciallo capo",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ✪★★",
+                vittorieRichieste: 47,
+                tempoStimato: "Avanzamento / 47 vittorie",
+                descrizione: "Maresciallo esperto, spesso punto di raccordo operativo tra comando e reparti sul campo."
+            },
+            {
+                id: "primo-maresciallo",
+                nome: "Primo maresciallo",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ✪★★★",
+                vittorieRichieste: 55,
+                tempoStimato: "Avanzamento / 55 vittorie",
+                descrizione: "Grado elevato del ruolo marescialli, con incarichi di comando, coordinamento e consulenza specialistica."
+            },
+            {
+                id: "luogotenente",
+                nome: "Luogotenente",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ❖★",
+                vittorieRichieste: 64,
+                tempoStimato: "Avanzamento / 64 vittorie",
+                descrizione: "Grado apicale dei marescialli, sinonimo di profonda esperienza di comando e direzione operativa."
+            },
+            {
+                id: "primo-luogotenente",
+                nome: "Primo luogotenente",
+                categoria: "Ruolo Marescialli",
+                simbolo: "❯❯ ❖★★",
+                vittorieRichieste: 74,
+                tempoStimato: "Apice ruolo / 74 vittorie",
+                descrizione: "Massimo livello del ruolo marescialli, per anzianità, autorevolezza e continuità nel servizio."
+            },
+            {
+                id: "sottotenente",
+                nome: "Sottotenente",
+                categoria: "Ufficiali Inferiori",
+                simbolo: "❯❯ ✦",
+                vittorieRichieste: 85,
+                tempoStimato: "Accademia/Corso / 85 vittorie",
+                descrizione: "Primo grado degli ufficiali: comporta responsabilità formali di comando e direzione di unità minori."
+            },
+            {
+                id: "tenente",
+                nome: "Tenente",
+                categoria: "Ufficiali Inferiori",
+                simbolo: "❯❯ ✦✦",
+                vittorieRichieste: 97,
+                tempoStimato: "Avanzamento / 97 vittorie",
+                descrizione: "Ufficiale inferiore con autonomia di comando di plotone o incarichi operativi e addestrativi dedicati."
+            },
+            {
+                id: "capitano",
+                nome: "Capitano",
+                categoria: "Ufficiali Inferiori",
+                simbolo: "❯❯ ✦✦✦",
+                vittorieRichieste: 110,
+                tempoStimato: "Comando / 110 vittorie",
+                descrizione: "Grado tipicamente associato al comando di compagnia o batteria, con piena responsabilità operativa e logistica."
+            },
+            {
+                id: "maggiore",
+                nome: "Maggiore",
+                categoria: "Ufficiali Superiori",
+                simbolo: "❯❯ ❖✦",
+                vittorieRichieste: 125,
+                tempoStimato: "Stato Maggiore / 125 vittorie",
+                descrizione: "Primo grado degli ufficiali superiori, con compiti di coordinamento operativo e pianificazione."
+            },
+            {
+                id: "tenente-colonnello",
+                nome: "Tenente colonnello",
+                categoria: "Ufficiali Superiori",
+                simbolo: "❯❯ ❖✦✦",
+                vittorieRichieste: 142,
+                tempoStimato: "Comando/Staff / 142 vittorie",
+                descrizione: "Ufficiale superiore con funzioni di direzione, controllo e supporto al comando di unità complesse."
+            },
+            {
+                id: "colonnello",
+                nome: "Colonnello",
+                categoria: "Ufficiali Superiori",
+                simbolo: "❯❯ ❖✦✦✦",
+                vittorieRichieste: 160,
+                tempoStimato: "Comando / 160 vittorie",
+                descrizione: "Grado apicale degli ufficiali superiori, legato al comando di reggimento o ad alti incarichi direttivi."
+            },
+            {
+                id: "generale-di-brigata",
+                nome: "Generale di brigata",
+                categoria: "Ufficiali Generali",
+                simbolo: "❯❯ ✪❖",
+                vittorieRichieste: 180,
+                tempoStimato: "Alto Comando / 180 vittorie",
+                descrizione: "Primo grado dei generali, preposto al comando di brigata e alla guida strategica delle unità dipendenti."
+            },
+            {
+                id: "generale-di-divisione",
+                nome: "Generale di divisione",
+                categoria: "Ufficiali Generali",
+                simbolo: "❯❯ ✪❖★",
+                vittorieRichieste: 205,
+                tempoStimato: "Alto Comando / 205 vittorie",
+                descrizione: "Generale con incarichi di comando di divisione o di coordinamento operativo inter-unità."
+            },
+            {
+                id: "generale-di-corpo-darmata",
+                nome: "Generale di corpo d'armata",
+                categoria: "Ufficiali Generali",
+                simbolo: "❯❯ ✪❖★★",
+                vittorieRichieste: 235,
+                tempoStimato: "Vertice / 235 vittorie",
+                descrizione: "Grado di vertice dell'Esercito Italiano, associato ai massimi incarichi di comando e direzione."
+            }
+        ];
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let utenteCorrente = null;
+        let nomeUtente = "Recluta";
+        let specialitaCorrente = "Fuciliere";
+        let repartoCorrente = "Fanteria";
+        let vittorieBattaglia = 0;
+        let gradoFirestore = null;
+        let gradoSelezionatoId = GRADI_ESERCITO[0].id;
+
+        const profileIdentity = document.getElementById("profile-identity");
+        const profileWinsBadge = document.getElementById("profile-wins-badge");
+        const profileSpecialita = document.getElementById("profile-specialita");
+        const profileReparto = document.getElementById("profile-reparto");
+
+        const selectSpecialita = document.getElementById("select-specialita");
+        const selectReparto = document.getElementById("select-reparto");
+        const btnSaveLoadout = document.getElementById("btn-save-loadout");
+        const loadoutStatus = document.getElementById("loadout-status");
+
+        const ranksGrid = document.getElementById("ranks-grid");
+        const detailTitle = document.getElementById("detail-title");
+        const detailReq = document.getElementById("detail-req");
+        const detailDesc = document.getElementById("detail-desc");
+
+        function isCentrale(val) {
+            if (!val || typeof val !== "string") return false;
+            const pulito = val.trim().replace(/^@+/, "").toLowerCase();
+            return pulito === "centrale";
+        }
+
+        function pulisciNome(raw) {
+            if (!raw || typeof raw !== "string") return "";
+            const pulito = raw.trim();
+            if (!pulito || isCentrale(pulito)) return "";
+            return pulito;
+        }
+
+        function trovaIndiceGradoDaValore(valore) {
+            if (!valore || typeof valore !== "string") return -1;
+            const norm = valore.trim().toLowerCase();
+            return GRADI_ESERCITO.findIndex(
+                (g) => g.id === norm || g.nome.toLowerCase() === norm
+            );
+        }
+
+        function calcolaGradoAttuale() {
+            let indiceDaVittorie = 0;
+            for (let i = 0; i < GRADI_ESERCITO.length; i++) {
+                if (vittorieBattaglia >= GRADI_ESERCITO[i].vittorieRichieste) {
+                    indiceDaVittorie = i;
+                }
+            }
+
+            const indiceDaDoc = trovaIndiceGradoDaValore(gradoFirestore);
+            const indiceFinale = Math.max(indiceDaVittorie, indiceDaDoc);
+            return GRADI_ESERCITO[Math.max(0, indiceFinale)];
+        }
+
+        function aggiornaProfiloUI() {
+            const gradoAttuale = calcolaGradoAttuale();
+            profileIdentity.textContent = `${nomeUtente} ${gradoAttuale.simbolo} ${gradoAttuale.nome}`;
+            profileWinsBadge.textContent = `Vittorie battaglia: ${vittorieBattaglia}`;
+            profileSpecialita.textContent = specialitaCorrente;
+            profileReparto.textContent = repartoCorrente;
+
+            selectSpecialita.value = specialitaCorrente;
+            selectReparto.value = repartoCorrente;
+
+            renderRanksGrid(gradoAttuale.id);
+        }
+
+        function mostraDettaglioGrado(grado) {
+            gradoSelezionatoId = grado.id;
+            detailTitle.textContent = `${grado.simbolo} ${grado.nome}`;
+            detailReq.textContent = `${grado.categoria} • ${grado.vittorieRichieste} vittorie • ${grado.tempoStimato}`;
+            detailDesc.textContent = grado.descrizione;
+
+            document.querySelectorAll(".rank-card").forEach((card) => {
+                card.classList.toggle("selected", card.dataset.rankId === grado.id);
+            });
+        }
+
+        function renderRanksGrid(gradoAttualeId) {
+            ranksGrid.innerHTML = "";
+
+            GRADI_ESERCITO.forEach((grado) => {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "rank-card";
+                card.dataset.rankId = grado.id;
+
+                if (grado.id === gradoAttualeId) {
+                    card.classList.add("current-rank");
+                }
+                if (grado.id === gradoSelezionatoId) {
+                    card.classList.add("selected");
+                }
+
+                const glyph = document.createElement("div");
+                glyph.className = "rank-glyph";
+                glyph.textContent = grado.simbolo;
+
+                const name = document.createElement("div");
+                name.className = "rank-name";
+                name.textContent = grado.nome;
+
+                const cat = document.createElement("div");
+                cat.className = "rank-cat";
+                cat.textContent = grado.categoria;
+
+                card.appendChild(glyph);
+                card.appendChild(name);
+                card.appendChild(cat);
+
+                card.addEventListener("click", () => mostraDettaglioGrado(grado));
+                ranksGrid.appendChild(card);
+            });
+        }
+
+        async function caricaDatiUtente(user) {
+            if (!user) {
+                nomeUtente = "Recluta";
+                specialitaCorrente = "Fuciliere";
+                repartoCorrente = "Fanteria";
+                vittorieBattaglia = 0;
+                gradoFirestore = null;
+                loadoutStatus.textContent = "Accesso non rilevato: le modifiche restano in locale finché non accedi.";
+                aggiornaProfiloUI();
+                return;
+            }
+
+            let nomeRisolto =
+                pulisciNome(user.displayName) ||
+                (user.email && user.email.includes("@") ? pulisciNome(user.email.split("@")[0]) : "") ||
+                "Recluta";
+
+            let specRisolta = "Fuciliere";
+            let repRisolto = "Fanteria";
+            let vittorieRisolte = 0;
+            let gradoDoc = null;
+
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) {
+                    const d = snap.data() || {};
+                    nomeRisolto =
+                        pulisciNome(d.username) ||
+                        pulisciNome(d.nomeUtente) ||
+                        pulisciNome(d.nickname) ||
+                        pulisciNome(d.nome) ||
+                        pulisciNome(d.displayName) ||
+                        nomeRisolto;
+
+                    if (SPECIALITA_VALIDA.has(d.specialita)) {
+                        specRisolta = d.specialita;
+                    }
+                    if (REPARTI_VALIDI.has(d.reparto)) {
+                        repRisolto = d.reparto;
+                    }
+
+                    const rawWins = Number(
+                        d.vittorieBattaglia ??
+                        d.partiteVinte ??
+                        d.vittorie ??
+                        d.battaglieVinte ??
+                        0
+                    );
+                    if (!Number.isNaN(rawWins) && rawWins > 0) {
+                        vittorieRisolte = Math.floor(rawWins);
+                    }
+
+                    if (typeof d.grado === "string" && d.grado.trim()) {
+                        gradoDoc = d.grado.trim();
+                    }
+                }
+            } catch {
+                loadoutStatus.textContent = "Impossibile leggere tutti i campi profilo da Firestore.";
+            }
+
+            nomeUtente = nomeRisolto;
+            specialitaCorrente = specRisolta;
+            repartoCorrente = repRisolto;
+            vittorieBattaglia = vittorieRisolte;
+            gradoFirestore = gradoDoc;
+
+            loadoutStatus.textContent = `Connesso come ${nomeUtente}`;
+            aggiornaProfiloUI();
+
+            const gradoAttuale = calcolaGradoAttuale();
+            mostraDettaglioGrado(gradoAttuale);
+        }
+
+        btnSaveLoadout.addEventListener("click", async () => {
+            const nuovaSpec = selectSpecialita.value;
+            const nuovoRep = selectReparto.value;
+
+            if (!SPECIALITA_VALIDA.has(nuovaSpec) || !REPARTI_VALIDI.has(nuovoRep)) {
+                return;
+            }
+
+            specialitaCorrente = nuovaSpec;
+            repartoCorrente = nuovoRep;
+            aggiornaProfiloUI();
+
+            if (!utenteCorrente) {
+                loadoutStatus.textContent = "Aggiornato in locale (accedi su Account per salvare su Firestore).";
+                return;
+            }
+
+            btnSaveLoadout.disabled = true;
+            try {
+                await setDoc(
+                    doc(db, "users", utenteCorrente.uid),
+                    {
+                        specialita: specialitaCorrente,
+                        reparto: repartoCorrente
+                    },
+                    { merge: true }
+                );
+                loadoutStatus.textContent = "Salvato su Firestore.";
+            } catch (err) {
+                loadoutStatus.textContent = "Errore salvataggio: " + err.message;
+            } finally {
+                btnSaveLoadout.disabled = false;
+            }
+        });
+
+        selectSpecialita.addEventListener("change", () => {
+            specialitaCorrente = selectSpecialita.value;
+            profileSpecialita.textContent = specialitaCorrente;
+        });
+
+        selectReparto.addEventListener("change", () => {
+            repartoCorrente = selectReparto.value;
+            profileReparto.textContent = repartoCorrente;
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            utenteCorrente = user;
+            caricaDatiUtente(user);
+        });
+
+        aggiornaProfiloUI();
+        mostraDettaglioGrado(GRADI_ESERCITO[0]);
+    </script>
+</body>
+</html>
