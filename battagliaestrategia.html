@@ -125,12 +125,16 @@
             letter-spacing: 0.6px;
         }
 
+        .search-bar-wrap {
+            margin-bottom: 12px;
+        }
+
         .rules-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
             margin-bottom: 14px;
-            max-height: 220px;
+            max-height: 300px;
             overflow-y: auto;
         }
 
@@ -145,16 +149,45 @@
         .rule-head {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 8px;
             font-size: 0.85em;
             color: #a7f3d0;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
         }
 
         .rule-body {
             font-size: 0.92em;
             color: #f3f4f6;
             white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .rule-img {
+            margin-top: 8px;
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: block;
+        }
+
+        .btn-delete-post {
+            background: rgba(185, 28, 28, 0.35);
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-delete-post:hover:not(:disabled) {
+            background: #dc2626;
+            color: #ffffff;
         }
 
         .strategy-form {
@@ -169,6 +202,12 @@
             display: flex;
         }
 
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 8px;
+        }
+
         select, input, textarea {
             width: 100%;
             padding: 9px 10px;
@@ -179,6 +218,10 @@
             font-size: 0.9em;
             outline: none;
             font-family: inherit;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: #00b359;
         }
 
         textarea {
@@ -428,6 +471,10 @@
             .battle-layout {
                 grid-template-columns: 1fr;
             }
+
+            .form-row-2 {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -444,19 +491,28 @@
             </div>
         </header>
 
-        <!-- Strategie e Regole -->
+        <!-- Post, Strategie e Regole con ricerca, immagini ed eliminazione -->
         <section class="panel">
-            <h2 class="section-title">Strategie e Regole</h2>
+            <h2 class="section-title">Post, Strategie e Regole</h2>
+
+            <div class="search-bar-wrap">
+                <input type="search" id="search-posts" placeholder="🔍 Cerca post, strategie, regole o autori...">
+            </div>
+
             <div class="rules-list" id="rules-list">
-                <p class="board-hint">Caricamento strategie e regole...</p>
+                <p class="board-hint">Caricamento post, strategie e regole...</p>
             </div>
 
             <form class="strategy-form" id="strategy-form">
-                <select id="rule-category">
-                    <option value="Strategia">Strategia</option>
-                    <option value="Regola">Regola</option>
-                </select>
-                <textarea id="rule-text" placeholder="Scrivi una nuova strategia o regola ufficiale..." required></textarea>
+                <div class="form-row-2">
+                    <select id="rule-category">
+                        <option value="Post">Post</option>
+                        <option value="Strategia">Strategia</option>
+                        <option value="Regola">Regola</option>
+                    </select>
+                    <input type="url" id="rule-image" placeholder="Link immagine opzionale (https://...)">
+                </div>
+                <textarea id="rule-text" placeholder="Scrivi un post, una strategia o una regola ufficiale..." required></textarea>
                 <button type="submit" class="btn btn-primary" id="btn-publish-rule">Pubblica</button>
             </form>
         </section>
@@ -541,6 +597,7 @@
             getFirestore,
             collection,
             addDoc,
+            deleteDoc,
             doc,
             getDoc,
             setDoc,
@@ -560,8 +617,16 @@
             measurementId: "G-2CNSSGXSYG"
         };
 
-        // Inserisci qui gli UID autorizzati a pubblicare strategie e regole
+        const SPECIAL_UID = "chWs9VCSbERldUurYku84pt7mep2";
+
         const STRATEGY_AUTHOR_UIDS = new Set([
+            SPECIAL_UID,
+            "IgYHEzKH62TIZXmsTeREuVB5UMe2",
+            "Sa7JGJnxKfZT00rgXOvc32Ehzj82"
+        ]);
+
+        const MOD_DELETE_UIDS = new Set([
+            SPECIAL_UID,
             "IgYHEzKH62TIZXmsTeREuVB5UMe2",
             "Sa7JGJnxKfZT00rgXOvc32Ehzj82"
         ]);
@@ -654,7 +719,7 @@
         let xpUtente = 0;
         let vittorieUtente = 0;
 
-        let selectionMode = "unit"; // "unit" | "infra"
+        let selectionMode = "unit";
         let selectedKind = "fanteria";
         let unitaSelezionataId = null;
         let casellaSelezionata = null;
@@ -669,13 +734,18 @@
 
         let unitaContatore = 1;
         let unita = [];
-        let infrastrutture = []; // { r, c, tipo }
+        let infrastrutture = [];
         let perditeAlleate = 0;
         let perditeNemiche = 0;
 
+        let tuttiPost = [];
+        let filtroRicerca = "";
+
+        const searchPostsInput = document.getElementById("search-posts");
         const rulesList = document.getElementById("rules-list");
         const strategyForm = document.getElementById("strategy-form");
         const ruleCategory = document.getElementById("rule-category");
+        const ruleImage = document.getElementById("rule-image");
         const ruleText = document.getElementById("rule-text");
 
         const gameStage = document.getElementById("game-stage");
@@ -695,6 +765,94 @@
         const btnFullscreen = document.getElementById("btn-fullscreen");
         const btnStageFullscreen = document.getElementById("btn-stage-fullscreen");
 
+        function isSafeImageUrl(url) {
+            if (!url) return false;
+            try {
+                const parsed = new URL(url.trim());
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch {
+                return false;
+            }
+        }
+
+        function puoEliminarePost(autoreUid) {
+            if (!utenteCorrente) return false;
+            if (MOD_DELETE_UIDS.has(utenteCorrente.uid)) return true;
+            return Boolean(autoreUid && utenteCorrente.uid === autoreUid);
+        }
+
+        async function eliminaPost(postId, autoreUid, btnEl) {
+            if (!puoEliminarePost(autoreUid)) {
+                alert("Non hai i permessi per eliminare questo post.");
+                return;
+            }
+            if (!confirm("Vuoi eliminare questo post?")) return;
+
+            if (btnEl) btnEl.disabled = true;
+            try {
+                await deleteDoc(doc(db, "strategie_regole", postId));
+            } catch (error) {
+                alert("Errore durante l'eliminazione: " + error.message);
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        function renderPostFiltrati() {
+            const qText = filtroRicerca.trim().toLowerCase();
+            const filtrati = tuttiPost.filter((item) => {
+                if (!qText) return true;
+                const d = item.data;
+                const haystack = `${d.categoria || ""} ${d.autore || ""} ${d.testo || ""}`.toLowerCase();
+                return haystack.includes(qText);
+            });
+
+            if (filtrati.length === 0) {
+                rulesList.innerHTML = '<p class="board-hint">Nessun risultato trovato.</p>';
+                return;
+            }
+
+            rulesList.innerHTML = "";
+            filtrati.forEach(({ id, data: d }) => {
+                const card = document.createElement("article");
+                card.className = "rule-card";
+
+                const head = document.createElement("div");
+                head.className = "rule-head";
+
+                const meta = document.createElement("span");
+                meta.textContent = `${d.categoria || "Strategia"} • ${d.autore || "Comando"}`;
+                head.appendChild(meta);
+
+                if (puoEliminarePost(d.userId)) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn-delete-post";
+                    delBtn.textContent = "🗑️ Elimina";
+                    delBtn.addEventListener("click", () => eliminaPost(id, d.userId, delBtn));
+                    head.appendChild(delBtn);
+                }
+
+                const body = document.createElement("p");
+                body.className = "rule-body";
+                body.textContent = d.testo || "";
+
+                card.appendChild(head);
+                card.appendChild(body);
+
+                if (isSafeImageUrl(d.immagine)) {
+                    const img = document.createElement("img");
+                    img.className = "rule-img";
+                    img.src = d.immagine.trim();
+                    img.alt = "Allegato immagine";
+                    img.loading = "lazy";
+                    img.addEventListener("error", () => img.remove());
+                    card.appendChild(img);
+                }
+
+                rulesList.appendChild(card);
+            });
+        }
+
         function logEvento(testo) {
             const riga = document.createElement("div");
             riga.textContent = `• ${testo}`;
@@ -708,11 +866,6 @@
 
         function getUnitsAt(r, c) {
             return unita.filter((u) => u.hp > 0 && u.r === r && u.c === c);
-        }
-
-        function getPrimaryUnitAt(r, c) {
-            const list = getUnitsAt(r, c);
-            return list.length > 0 ? list[0] : null;
         }
 
         function aggiornaHud() {
@@ -954,7 +1107,6 @@
             const enemyHere = unitsHere.filter((u) => u.fazione === "enemy");
             const unitaSelezionata = unita.find((u) => u.id === unitaSelezionataId && u.hp > 0) || null;
 
-            // Se c'è già una truppa alleata selezionata, cliccando un'altra casella (non nemica) imposta la direzione
             if (unitaSelezionata && enemyHere.length === 0 && !(unitaSelezionata.r === r && unitaSelezionata.c === c)) {
                 unitaSelezionata.targetR = r;
                 unitaSelezionata.targetC = c;
@@ -964,7 +1116,6 @@
                 return;
             }
 
-            // Se clicchi su un'unità alleata esistente, la seleziona per darle una direzione
             if (allyHere.length > 0 && !(selectionMode === "infra" && selectedKind === "trincea")) {
                 unitaSelezionataId = allyHere[0].id;
                 boardHint.textContent = `Selezionato ${allyHere[0].nome}. Clicca la casella di destinazione (es. Base Nemica ⚑).`;
@@ -972,7 +1123,6 @@
                 return;
             }
 
-            // Costruzione infrastruttura
             if (selectionMode === "infra") {
                 if (r === ENEMY_BASE.r && c === ENEMY_BASE.c) {
                     logEvento("Non puoi costruire infrastrutture sulla Base Nemica.");
@@ -1000,7 +1150,6 @@
                 return;
             }
 
-            // Schieramento nuova truppa alleata
             if (enemyHere.length > 0) {
                 logEvento("Casella occupata da nemici.");
                 return;
@@ -1066,8 +1215,7 @@
                         mosso = true;
                         break;
                     } else {
-                        if (haAlleato) continue;
-                        if (haNemico) continue;
+                        if (haAlleato || haNemico) continue;
                         u.r = nr;
                         u.c = nc;
                         mosso = true;
@@ -1147,7 +1295,6 @@
             tickCount += 1;
             oro += 50;
 
-            // Il bot schiera occasionalmente una truppa se ha abbastanza risorse (ogni 3 tick)
             if (tickCount % 3 === 0) {
                 const botCount = unita.filter((u) => u.fazione === "enemy" && u.hp > 0).length;
                 if (botCount < 6) {
@@ -1176,7 +1323,6 @@
             const alleatiVivi = vivi.filter((u) => u.fazione === "ally");
             const nemiciVivi = vivi.filter((u) => u.fazione === "enemy");
 
-            // Il bot punta verso le truppe alleate più vicine o verso il lato opposto
             nemiciVivi.forEach((n) => {
                 if (alleatiVivi.length > 0) {
                     let best = alleatiVivi[0];
@@ -1196,7 +1342,6 @@
                 }
             });
 
-            // Movimento
             vivi.forEach((u) => {
                 if (u.hp <= 0) return;
                 if (tickCount % u.moveIntervalTicks === 0) {
@@ -1205,7 +1350,6 @@
                 curaSeInBaseMedica(u);
             });
 
-            // Controllo annessione Base Nemica
             const haRaggiuntoBase = unita.some(
                 (u) => u.hp > 0 && u.fazione === "ally" && u.r === ENEMY_BASE.r && u.c === ENEMY_BASE.c
             );
@@ -1216,7 +1360,6 @@
                 return;
             }
 
-            // Scontri tra unità confinanti
             const combattenti = unita.filter((u) => u.hp > 0);
             const danniSubiti = new Map();
 
@@ -1293,52 +1436,49 @@
             onSnapshot(
                 q,
                 (snap) => {
-                    if (snap.empty) {
-                        rulesList.innerHTML = '<p class="board-hint">Nessuna strategia o regola pubblicata al momento.</p>';
-                        return;
-                    }
-                    rulesList.innerHTML = "";
+                    tuttiPost = [];
                     snap.forEach((docSnap) => {
-                        const d = docSnap.data();
-                        const card = document.createElement("article");
-                        card.className = "rule-card";
-
-                        const head = document.createElement("div");
-                        head.className = "rule-head";
-                        head.textContent = `${d.categoria || "Strategia"} • ${d.autore || "Comando"}`;
-
-                        const body = document.createElement("p");
-                        body.className = "rule-body";
-                        body.textContent = d.testo || "";
-
-                        card.appendChild(head);
-                        card.appendChild(body);
-                        rulesList.appendChild(card);
+                        tuttiPost.push({ id: docSnap.id, data: docSnap.data() });
                     });
+                    renderPostFiltrati();
                 },
                 () => {
-                    rulesList.innerHTML = '<p class="board-hint">Impossibile caricare strategie e regole da Firestore.</p>';
+                    rulesList.innerHTML = '<p class="board-hint">Impossibile caricare post, strategie e regole da Firestore.</p>';
                 }
             );
         }
 
+        searchPostsInput.addEventListener("input", () => {
+            filtroRicerca = searchPostsInput.value;
+            renderPostFiltrati();
+        });
+
         strategyForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!utenteCorrente || !STRATEGY_AUTHOR_UIDS.has(utenteCorrente.uid)) {
-                alert("Solo gli UID autorizzati possono pubblicare strategie e regole.");
+                alert("Solo gli UID autorizzati possono creare post o strategie.");
                 return;
             }
             const testo = ruleText.value.trim();
+            const immagine = ruleImage.value.trim();
             if (!testo) return;
+
+            if (immagine && !isSafeImageUrl(immagine)) {
+                alert("Inserisci un link immagine valido che inizi con http:// o https://.");
+                return;
+            }
 
             await addDoc(collection(db, "strategie_regole"), {
                 categoria: ruleCategory.value,
                 testo,
+                immagine,
                 autore: nomeUtente,
                 userId: utenteCorrente.uid,
                 timestamp: serverTimestamp()
             });
+
             ruleText.value = "";
+            ruleImage.value = "";
         });
 
         document.querySelectorAll(".pick-btn").forEach((btn) => {
@@ -1391,6 +1531,7 @@
                 xpUtente = 0;
                 vittorieUtente = 0;
                 aggiornaHud();
+                renderPostFiltrati();
                 return;
             }
 
@@ -1411,6 +1552,7 @@
                 // Mantiene valori predefiniti
             }
             aggiornaHud();
+            renderPostFiltrati();
         });
 
         resetBattaglia();
