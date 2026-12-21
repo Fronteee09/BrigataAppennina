@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Battaglia e Strategie - Brigata Appennina ★</title>
+    <title>Gradi - Brigata Appennina ★</title>
     <link rel="icon" type="image/png" href="sfondoba.png">
 
     <style>
@@ -37,7 +37,7 @@
         }
 
         .page-wrap {
-            max-width: 1180px;
+            max-width: 860px;
             width: 100%;
             margin: 0 auto;
             display: flex;
@@ -54,20 +54,11 @@
             align-items: center;
             border-radius: 14px;
             backdrop-filter: blur(5px);
-            gap: 10px;
-            flex-wrap: wrap;
         }
 
         header h1 {
             font-size: 1.35em;
             color: #ffffff;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
         }
 
         .back-btn {
@@ -89,392 +80,60 @@
             background: rgba(15, 35, 20, 0.88);
             border: 2px solid #008c45;
             border-radius: 16px;
-            padding: 18px;
+            padding: 20px;
             backdrop-filter: blur(5px);
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
         }
 
-        .game-stage {
+        .rank-card {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-        }
-
-        .game-stage.pseudo-fullscreen {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            border-radius: 0;
-            overflow-y: auto;
-            background: rgba(10, 24, 14, 0.98);
-        }
-
-        .stage-top {
-            display: flex;
-            justify-content: space-between;
             align-items: center;
+            text-align: center;
             gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .section-title {
-            font-size: 1.05em;
-            color: #34d399;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .search-bar-wrap {
-            margin-bottom: 12px;
-        }
-
-        .rules-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 14px;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
-        .rule-card {
-            background: rgba(0, 0, 0, 0.42);
-            border: 1px solid rgba(0, 140, 69, 0.45);
-            border-left: 4px solid #00b359;
-            border-radius: 10px;
-            padding: 10px 12px;
-        }
-
-        .rule-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85em;
-            color: #a7f3d0;
-            margin-bottom: 6px;
-            flex-wrap: wrap;
-        }
-
-        .rule-body {
-            font-size: 0.92em;
-            color: #f3f4f6;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-
-        .rule-img {
-            margin-top: 8px;
-            max-width: 100%;
-            max-height: 220px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            display: block;
-        }
-
-        .btn-delete-post {
-            background: rgba(185, 28, 28, 0.35);
-            color: #fecaca;
-            border: 1px solid #ef4444;
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-size: 0.75em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-
-        .btn-delete-post:hover:not(:disabled) {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-        .strategy-form {
-            display: none;
-            border-top: 1px dashed rgba(0, 140, 69, 0.6);
-            padding-top: 12px;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .strategy-form.visible {
-            display: flex;
-        }
-
-        .form-row-2 {
-            display: grid;
-            grid-template-columns: 180px 1fr;
-            gap: 8px;
-        }
-
-        select, input, textarea {
-            width: 100%;
-            padding: 9px 10px;
-            border-radius: 8px;
-            border: 1px solid #008c45;
-            background-color: rgba(0, 0, 0, 0.55);
-            color: #ffffff;
-            font-size: 0.9em;
-            outline: none;
-            font-family: inherit;
-        }
-
-        select:focus, input:focus, textarea:focus {
-            border-color: #00b359;
-        }
-
-        textarea {
-            min-height: 64px;
-            resize: vertical;
-        }
-
-        .battle-layout {
-            display: grid;
-            grid-template-columns: 330px 1fr;
-            gap: 16px;
-        }
-
-        .hud-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            background: rgba(0, 0, 0, 0.38);
-            border: 1px solid rgba(0, 140, 69, 0.35);
-            border-radius: 8px;
-            padding: 7px 10px;
-            font-size: 0.88em;
-        }
-
-        .stat-row strong {
-            color: #fde047;
-        }
-
-        .group-label {
-            font-size: 0.76em;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #9ca3af;
-            margin-top: 2px;
-        }
-
-        .item-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .pick-btn {
-            width: 100%;
-            text-align: left;
-            background: rgba(0, 0, 0, 0.42);
-            color: #ffffff;
-            border: 1px solid rgba(0, 140, 69, 0.45);
-            border-radius: 8px;
-            padding: 7px 10px;
-            font-size: 0.82em;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .pick-btn:hover {
-            border-color: #00b359;
-            background: rgba(0, 140, 69, 0.22);
-        }
-
-        .pick-btn.active {
-            background: #008c45;
-            border-color: #ffffff;
-            font-weight: bold;
-        }
-
-        .btn {
-            padding: 8px 13px;
-            border-radius: 8px;
-            border: none;
-            font-weight: bold;
-            font-size: 0.86em;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn-primary {
-            background: #008c45;
-            color: #ffffff;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background: #00b359;
-        }
-
-        .btn-danger {
-            background: #cd212a;
-            color: #ffffff;
-        }
-
-        .btn-danger:hover:not(:disabled) {
-            background: #ef4444;
-        }
-
-        .btn-outline {
-            background: rgba(0, 0, 0, 0.45);
-            color: #e5e7eb;
-            border: 1px solid #008c45;
-        }
-
-        .btn-outline:hover:not(:disabled) {
-            background: rgba(0, 140, 69, 0.25);
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-row {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .board-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .board-hint {
-            font-size: 0.85em;
-            color: #cbd5e1;
-        }
-
-        .grid-board {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 10px;
+            padding: 18px;
             border-radius: 12px;
+            background: rgba(0, 0, 0, 0.42);
             border: 1px solid rgba(0, 140, 69, 0.5);
         }
 
-        .cell {
-            aspect-ratio: 1 / 1;
-            min-height: 62px;
-            background: rgba(20, 45, 26, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 3px;
-            cursor: pointer;
-            font-size: 0.72em;
-            text-align: center;
-            position: relative;
-            transition: transform 0.12s, border-color 0.12s;
-        }
-
-        .cell:hover {
-            border-color: #34d399;
-        }
-
-        .cell.enemy-base {
-            background: rgba(127, 29, 29, 0.45);
-            border: 2px solid #f59e0b;
-        }
-
-        .cell.selected-unit {
-            border: 2px solid #fde047;
-            box-shadow: 0 0 10px rgba(253, 224, 71, 0.45);
-        }
-
-        .cell.target-cell {
-            border: 2px dashed #38bdf8;
-            background: rgba(14, 116, 144, 0.35);
-        }
-
-        .cell.has-trench {
-            box-shadow: inset 0 0 0 2px rgba(217, 119, 6, 0.8);
-        }
-
-        .cell.has-medbay {
-            box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.85);
-        }
-
-        .unit-ally {
-            background: rgba(0, 140, 69, 0.58);
-            border-color: #34d399;
-        }
-
-        .unit-enemy {
-            background: rgba(185, 28, 28, 0.58);
-            border-color: #f87171;
-        }
-
-        .infra-badge {
-            font-size: 0.85em;
-            color: #fde68a;
-            line-height: 1.1;
-        }
-
-        .unit-label {
+        .insignia {
+            font-size: 1.6em;
+            letter-spacing: 5px;
+            color: #fde047;
             font-weight: bold;
-            line-height: 1.15;
-            margin-top: 1px;
         }
 
-        .unit-hp {
-            font-size: 0.85em;
-            color: #e5e7eb;
-            margin-top: 2px;
+        .rank-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffffff;
         }
 
-        .battle-log {
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(0, 140, 69, 0.4);
-            border-radius: 10px;
-            padding: 10px;
-            max-height: 125px;
-            overflow-y: auto;
-            font-size: 0.84em;
-            color: #e5e7eb;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+        .rank-meta {
+            font-size: 0.9em;
+            color: #cbd5e1;
         }
 
-        .sim-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            border-top: 1px dashed rgba(0, 140, 69, 0.55);
-            padding-top: 12px;
+        .ranks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.9em;
         }
 
-        .sim-result {
-            background: rgba(0, 0, 0, 0.45);
-            border-left: 4px solid #fde047;
-            border-radius: 10px;
-            padding: 12px;
-            font-size: 0.92em;
-            line-height: 1.45;
+        .ranks-table th,
+        .ranks-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: left;
         }
 
-        @media (max-width: 860px) {
-            .battle-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .form-row-2 {
-                grid-template-columns: 1fr;
-            }
+        .ranks-table th {
+            color: #34d399;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
@@ -484,125 +143,34 @@
 
     <div class="page-wrap">
         <header>
-            <h1>⚔️ Battaglia e Strategie ★</h1>
-            <div class="header-actions">
-                <button type="button" class="btn btn-outline" id="btn-fullscreen">⛶ Ingrandisci Schermo</button>
-                <a href="index.html" class="back-btn">← Home</a>
-            </div>
+            <h1>Gradi - Brigata Appennina ★</h1>
+            <a href="index.html" class="back-btn">← Home</a>
         </header>
 
         <section class="panel">
-            <h2 class="section-title">Post, Strategie e Regole</h2>
-
-            <div class="search-bar-wrap">
-                <input type="search" id="search-posts" placeholder="🔍 Cerca post, strategie, regole o autori...">
+            <div class="rank-card" id="my-rank-card">
+                <div class="insignia" id="my-insignia">▸</div>
+                <div class="rank-title" id="my-rank-name">Soldato 1</div>
+                <div class="rank-meta" id="my-rank-meta">XP attuali: 0 / 500</div>
             </div>
 
-            <div class="rules-list" id="rules-list">
-                <p class="board-hint">Caricamento post, strategie e regole...</p>
-            </div>
-
-            <form class="strategy-form" id="strategy-form">
-                <div class="form-row-2">
-                    <select id="rule-category">
-                        <option value="Post">Post</option>
-                        <option value="Strategia">Strategia</option>
-                        <option value="Regola">Regola</option>
-                    </select>
-                    <input type="url" id="rule-image" placeholder="Link immagine opzionale (https://...)">
-                </div>
-                <textarea id="rule-text" placeholder="Scrivi un post, una strategia o una regola ufficiale..." required></textarea>
-                <button type="submit" class="btn btn-primary" id="btn-publish-rule">Pubblica</button>
-            </form>
-        </section>
-
-        <section class="panel game-stage" id="game-stage">
-            <div class="stage-top">
-                <h2 class="section-title" style="margin-bottom: 0;">Campo di Battaglia (Tick ogni 5s • +50 Oro • Annetti Base Bot)</h2>
-                <button type="button" class="btn btn-outline" id="btn-stage-fullscreen">⛶ Schermo Intero</button>
-            </div>
-
-            <div class="battle-layout">
-                <aside class="hud-box">
-                    <div class="stat-row"><span>Oro</span><strong id="hud-gold">500</strong></div>
-                    <div class="stat-row"><span>Prossimo +50 Oro</span><strong id="hud-tick">5s</strong></div>
-                    <div class="stat-row"><span>Tempo Battaglia</span><strong id="hud-elapsed">0s</strong></div>
-                    <div class="stat-row"><span>XP Attuali</span><strong id="hud-xp">0 / 500</strong></div>
-
-                    <div class="group-label">Truppe (Unicode Militari)</div>
-                    <div class="item-list">
-                        <button type="button" class="pick-btn active" data-mode="unit" data-kind="fanteria">
-                            ⚔ Fanteria — 70 Oro (HP 110 • ATK 22 • 1 cas./5s)
-                        </button>
-                        <button type="button" class="pick-btn" data-mode="unit" data-kind="bersaglieri">
-                            »⚔ Bersaglieri — 120 Oro (HP 95 • ATK 30 • 2 cas./5s)
-                        </button>
-                        <button type="button" class="pick-btn" data-mode="unit" data-kind="alpini">
-                            ▲⚔ Alpini — 150 Oro (HP 155 • ATK 38 • 1 cas./10s)
-                        </button>
-                        <button type="button" class="pick-btn" data-mode="unit" data-kind="mezzi_pesanti">
-                            ❖■ Mezzi pesanti — 600 Oro (HP 320 • ATK 75 • 1 cas./10s)
-                        </button>
-                    </div>
-
-                    <div class="group-label">Infrastrutture</div>
-                    <div class="item-list">
-                        <button type="button" class="pick-btn" data-mode="infra" data-kind="trincea">
-                            ⛨ Trincea — 400 Oro (Max: 3 Fanteria, 2 Bersaglieri, 1 Alpini)
-                        </button>
-                        <button type="button" class="pick-btn" data-mode="infra" data-kind="base_medica">
-                            ✚ Base Medica — 250 Oro (Cura unità alleate sulla casella)
-                        </button>
-                    </div>
-
-                    <div class="btn-row">
-                        <button type="button" class="btn btn-primary" id="btn-toggle-battle">Avvia Battaglia</button>
-                        <button type="button" class="btn btn-outline" id="btn-evacuate-trench">Svuota Trincea</button>
-                        <button type="button" class="btn btn-outline" id="btn-clear-order">Deseleziona</button>
-                        <button type="button" class="btn btn-danger" id="btn-reset-battle">Nuova Battaglia</button>
-                    </div>
-                </aside>
-
-                <div class="board-wrap">
-                    <p class="board-hint" id="board-hint">
-                        Seleziona una truppa o infrastruttura e clicca una casella, oppure clicca una tua unità e poi una casella per darle rotta verso la Base Nemica (⚑).
-                    </p>
-                    <div class="grid-board" id="grid-board"></div>
-                    <div class="battle-log" id="battle-log"></div>
-                </div>
-            </div>
-
-            <div class="sim-box">
-                <h3 class="section-title" style="margin-bottom: 0;">Simulazione (Stelle 0–10 → XP)</h3>
-                <p class="board-hint">
-                    Valutazione severa su 10 stelle in base al tempo impiegato, perdite nemiche e perdite alleate (es. 3/10 stelle = +10 XP; 500 XP per passaggio grado iniziale).
-                </p>
-                <div class="btn-row">
-                    <button type="button" class="btn btn-primary" id="btn-run-sim">Calcola Stelle e XP</button>
-                </div>
-                <div class="sim-result" id="sim-result">
-                    Completa o testa una battaglia per calcolare le stelle e gli XP ottenuti.
-                </div>
-            </div>
+            <table class="ranks-table">
+                <thead>
+                    <tr>
+                        <th>Insegna</th>
+                        <th>Grado</th>
+                        <th>XP Richiesti</th>
+                    </tr>
+                </thead>
+                <tbody id="ranks-tbody"></tbody>
+            </table>
         </section>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import {
-            getFirestore,
-            collection,
-            addDoc,
-            deleteDoc,
-            doc,
-            getDoc,
-            setDoc,
-            onSnapshot,
-            query,
-            orderBy,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD5qGXb79oKl2hlo2NuetFuJYQGJvUKggI",
@@ -614,947 +182,77 @@
             measurementId: "G-2CNSSGXSYG"
         };
 
-        const SPECIAL_UID = "chWs9VCSbERldUurYku84pt7mep2";
+        const DIVISION_GENERAL_UID = "chWs9VCSbERldUurYku84pt7mep2";
 
-        const STRATEGY_AUTHOR_UIDS = new Set([
-            SPECIAL_UID,
-            "IgYHEzKH62TIZXmsTeREuVB5UMe2",
-            "Sa7JGJnxKfZT00rgXOvc32Ehzj82"
-        ]);
-
-        const MOD_DELETE_UIDS = new Set([
-            SPECIAL_UID,
-            "IgYHEzKH62TIZXmsTeREuVB5UMe2",
-            "Sa7JGJnxKfZT00rgXOvc32Ehzj82"
-        ]);
-
-        const TROOP_SPECS = {
-            fanteria: {
-                nome: "Fanteria",
-                simbolo: "⚔",
-                tag: "FAN",
-                costo: 70,
-                maxHp: 110,
-                atk: 22,
-                speed: 1,
-                moveIntervalTicks: 1
-            },
-            bersaglieri: {
-                nome: "Bersaglieri",
-                simbolo: "»⚔",
-                tag: "BER",
-                costo: 120,
-                maxHp: 95,
-                atk: 30,
-                speed: 2,
-                moveIntervalTicks: 1
-            },
-            alpini: {
-                nome: "Alpini",
-                simbolo: "▲⚔",
-                tag: "ALP",
-                costo: 150,
-                maxHp: 155,
-                atk: 38,
-                speed: 1,
-                moveIntervalTicks: 2
-            },
-            mezzi_pesanti: {
-                nome: "Mezzi pesanti",
-                simbolo: "❖■",
-                tag: "MP",
-                costo: 600,
-                maxHp: 320,
-                atk: 75,
-                speed: 1,
-                moveIntervalTicks: 2
-            }
-        };
-
-        const INFRA_SPECS = {
-            trincea: {
-                nome: "Trincea",
-                simbolo: "⛨",
-                costo: 400,
-                maxFanteria: 3,
-                maxBersaglieri: 2,
-                maxAlpini: 1
-            },
-            base_medica: {
-                nome: "Base Medica",
-                simbolo: "✚",
-                costo: 250,
-                healPerTick: 28
-            }
-        };
-
-        const STAR_TO_XP = {
-            0: 0,
-            1: 2,
-            2: 5,
-            3: 10,
-            4: 18,
-            5: 28,
-            6: 42,
-            7: 60,
-            8: 85,
-            9: 115,
-            10: 150
-        };
-
-        const GRID_SIZE = 7;
-        const ENEMY_BASE = { r: 0, c: GRID_SIZE - 1 };
-        const XP_PER_RANK = 500;
+        const RANKS = [
+            { nome: "Soldato 1", simbolo: "▸", xpMin: 0, nextXp: 500 },
+            { nome: "Soldato 2", simbolo: "▸▸", xpMin: 500, nextXp: 1200 },
+            { nome: "Caporale", simbolo: "▾", xpMin: 1200, nextXp: 2200 },
+            { nome: "Sergente", simbolo: "▾▾", xpMin: 2200, nextXp: 3500 },
+            { nome: "Tenente", simbolo: "★", xpMin: 3500, nextXp: 5000 },
+            { nome: "Capitano", simbolo: "★★", xpMin: 5000, nextXp: null }
+        ];
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let utenteCorrente = null;
-        let nomeUtente = "Recluta";
-        let oro = 500;
-        let xpUtente = 0;
-        let vittorieUtente = 0;
+        const myInsignia = document.getElementById("my-insignia");
+        const myRankName = document.getElementById("my-rank-name");
+        const myRankMeta = document.getElementById("my-rank-meta");
+        const ranksTbody = document.getElementById("ranks-tbody");
 
-        let selectionMode = "unit";
-        let selectedKind = "fanteria";
-        let unitaSelezionataId = null;
-        let casellaSelezionata = null;
-
-        let battagliaAttiva = false;
-        let battagliaConclusa = false;
-        let baseAnnessa = false;
-        let tickCount = 0;
-        let secondiAlProssimoTick = 5;
-        let elapsedSeconds = 0;
-        let loopTimer = null;
-
-        let unitaContatore = 1;
-        let unita = [];
-        let infrastrutture = [];
-        let perditeAlleate = 0;
-        let perditeNemiche = 0;
-
-        let tuttiPost = [];
-        let filtroRicerca = "";
-
-        const searchPostsInput = document.getElementById("search-posts");
-        const rulesList = document.getElementById("rules-list");
-        const strategyForm = document.getElementById("strategy-form");
-        const ruleCategory = document.getElementById("rule-category");
-        const ruleImage = document.getElementById("rule-image");
-        const ruleText = document.getElementById("rule-text");
-
-        const gameStage = document.getElementById("game-stage");
-        const hudGold = document.getElementById("hud-gold");
-        const hudTick = document.getElementById("hud-tick");
-        const hudElapsed = document.getElementById("hud-elapsed");
-        const hudXp = document.getElementById("hud-xp");
-        const gridBoard = document.getElementById("grid-board");
-        const battleLog = document.getElementById("battle-log");
-        const boardHint = document.getElementById("board-hint");
-        const btnToggleBattle = document.getElementById("btn-toggle-battle");
-        const btnEvacuateTrench = document.getElementById("btn-evacuate-trench");
-        const btnClearOrder = document.getElementById("btn-clear-order");
-        const btnResetBattle = document.getElementById("btn-reset-battle");
-        const btnRunSim = document.getElementById("btn-run-sim");
-        const simResult = document.getElementById("sim-result");
-        const btnFullscreen = document.getElementById("btn-fullscreen");
-        const btnStageFullscreen = document.getElementById("btn-stage-fullscreen");
-
-        function isSafeImageUrl(url) {
-            if (!url) return false;
-            try {
-                const parsed = new URL(url.trim());
-                return parsed.protocol === "https:" || parsed.protocol === "http:";
-            } catch {
-                return false;
-            }
-        }
-
-        function puoEliminarePost(autoreUid) {
-            if (!utenteCorrente) return false;
-            if (MOD_DELETE_UIDS.has(utenteCorrente.uid)) return true;
-            return Boolean(autoreUid && utenteCorrente.uid === autoreUid);
-        }
-
-        async function eliminaPost(postId, autoreUid, btnEl) {
-            if (!puoEliminarePost(autoreUid)) {
-                alert("Non hai i permessi per eliminare questo post.");
-                return;
-            }
-            if (!confirm("Vuoi eliminare questo post?")) return;
-
-            if (btnEl) btnEl.disabled = true;
-            try {
-                await deleteDoc(doc(db, "strategie_regole", postId));
-            } catch (error) {
-                alert("Errore durante l'eliminazione: " + error.message);
-                if (btnEl) btnEl.disabled = false;
-            }
-        }
-
-        function renderPostFiltrati() {
-            const qText = filtroRicerca.trim().toLowerCase();
-            const filtrati = tuttiPost.filter((item) => {
-                if (!qText) return true;
-                const d = item.data;
-                const haystack = `${d.categoria || ""} ${d.autore || ""} ${d.testo || ""}`.toLowerCase();
-                return haystack.includes(qText);
-            });
-
-            if (filtrati.length === 0) {
-                rulesList.innerHTML = '<p class="board-hint">Nessun risultato trovato.</p>';
-                return;
-            }
-
-            rulesList.innerHTML = "";
-            filtrati.forEach(({ id, data: d }) => {
-                const card = document.createElement("article");
-                card.className = "rule-card";
-
-                const head = document.createElement("div");
-                head.className = "rule-head";
-
-                const meta = document.createElement("span");
-                meta.textContent = `${d.categoria || "Strategia"} • ${d.autore || "Comando"}`;
-                head.appendChild(meta);
-
-                if (puoEliminarePost(d.userId)) {
-                    const delBtn = document.createElement("button");
-                    delBtn.type = "button";
-                    delBtn.className = "btn-delete-post";
-                    delBtn.textContent = "🗑️ Elimina";
-                    delBtn.addEventListener("click", () => eliminaPost(id, d.userId, delBtn));
-                    head.appendChild(delBtn);
-                }
-
-                const body = document.createElement("p");
-                body.className = "rule-body";
-                body.textContent = d.testo || "";
-
-                card.appendChild(head);
-                card.appendChild(body);
-
-                if (isSafeImageUrl(d.immagine)) {
-                    const img = document.createElement("img");
-                    img.className = "rule-img";
-                    img.src = d.immagine.trim();
-                    img.alt = "Allegato immagine";
-                    img.loading = "lazy";
-                    img.addEventListener("error", () => img.remove());
-                    card.appendChild(img);
-                }
-
-                rulesList.appendChild(card);
+        function renderTabellaGradi() {
+            ranksTbody.innerHTML = "";
+            RANKS.forEach((r) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${r.simbolo}</td><td>${r.nome}</td><td>${r.xpMin} XP</td>`;
+                ranksTbody.appendChild(tr);
             });
         }
 
-        function logEvento(testo) {
-            const riga = document.createElement("div");
-            riga.textContent = `• ${testo}`;
-            battleLog.appendChild(riga);
-            battleLog.scrollTop = battleLog.scrollHeight;
+        function calcolaGradoPerXp(xp) {
+            let attuale = RANKS[0];
+            for (const r of RANKS) {
+                if (xp >= r.xpMin) attuale = r;
+            }
+            return attuale;
         }
-
-        function getInfraAt(r, c) {
-            return infrastrutture.find((inf) => inf.r === r && inf.c === c) || null;
-        }
-
-        function getUnitsAt(r, c) {
-            return unita.filter((u) => u.hp > 0 && u.r === r && u.c === c);
-        }
-
-        function aggiornaHud() {
-            hudGold.textContent = String(oro);
-            hudTick.textContent = `${secondiAlProssimoTick}s`;
-            hudElapsed.textContent = `${elapsedSeconds}s`;
-            hudXp.textContent = `${xpUtente} / ${XP_PER_RANK}`;
-            btnToggleBattle.textContent = battagliaAttiva ? "Pausa Battaglia" : "Avvia Battaglia";
-        }
-
-        function spawnBotIniziale() {
-            const preset = [
-                { tipo: "fanteria", r: 1, c: 5 },
-                { tipo: "bersaglieri", r: 2, c: 6 },
-                { tipo: "alpini", r: 4, c: 6 },
-                { tipo: "mezzi_pesanti", r: 6, c: 5 }
-            ];
-            preset.forEach((p) => {
-                const spec = TROOP_SPECS[p.tipo];
-                unita.push({
-                    id: "bot-" + (unitaContatore++),
-                    fazione: "enemy",
-                    tipo: p.tipo,
-                    nome: spec.nome,
-                    simbolo: spec.simbolo,
-                    tag: spec.tag,
-                    hp: spec.maxHp,
-                    maxHp: spec.maxHp,
-                    atk: spec.atk,
-                    speed: spec.speed,
-                    moveIntervalTicks: spec.moveIntervalTicks,
-                    r: p.r,
-                    c: p.c,
-                    targetR: 6,
-                    targetC: 0
-                });
-            });
-        }
-
-        function resetBattaglia() {
-            battagliaAttiva = false;
-            battagliaConclusa = false;
-            baseAnnessa = false;
-            tickCount = 0;
-            secondiAlProssimoTick = 5;
-            elapsedSeconds = 0;
-            oro = 500;
-            perditeAlleate = 0;
-            perditeNemiche = 0;
-            unitaSelezionataId = null;
-            casellaSelezionata = null;
-            unita = [];
-            infrastrutture = [];
-            battleLog.innerHTML = "";
-            spawnBotIniziale();
-            logEvento("Nuova battaglia: 500 oro iniziali, +50 oro ogni 5s. Annetti la Base Nemica (⚑) in alto a destra.");
-            aggiornaHud();
-            renderGriglia();
-        }
-
-        function puoEntrareInTrincea(r, c, tipoTruppe) {
-            const infra = getInfraAt(r, c);
-            if (!infra || infra.tipo !== "trincea") return true;
-            const spec = INFRA_SPECS.trincea;
-            const presenti = getUnitsAt(r, c).filter((u) => u.fazione === "ally");
-            const countFan = presenti.filter((u) => u.tipo === "fanteria").length;
-            const countBer = presenti.filter((u) => u.tipo === "bersaglieri").length;
-            const countAlp = presenti.filter((u) => u.tipo === "alpini").length;
-
-            if (tipoTruppe === "fanteria") return countFan < spec.maxFanteria;
-            if (tipoTruppe === "bersaglieri") return countBer < spec.maxBersaglieri;
-            if (tipoTruppe === "alpini") return countAlp < spec.maxAlpini;
-            return false;
-        }
-
-        function curaSeInBaseMedica(u) {
-            if (u.fazione !== "ally") return;
-            const infra = getInfraAt(u.r, u.c);
-            if (infra && infra.tipo === "base_medica") {
-                const prima = u.hp;
-                u.hp = Math.min(u.maxHp, u.hp + INFRA_SPECS.base_medica.healPerTick);
-                if (u.hp > prima) {
-                    logEvento(`✚ Base Medica ha curato ${u.nome} (${Math.round(u.hp)}/${u.maxHp} HP).`);
-                }
-            }
-        }
-
-        function svuotaTrincea(r, c) {
-            const infra = getInfraAt(r, c);
-            if (!infra || infra.tipo !== "trincea") {
-                logEvento("Seleziona una casella contenente una Trincea (⛨) da svuotare.");
-                return;
-            }
-            const truppeInTrincea = getUnitsAt(r, c).filter((u) => u.fazione === "ally");
-            if (truppeInTrincea.length === 0) {
-                logEvento("La trincea selezionata è già vuota.");
-                return;
-            }
-
-            const confinanti = [];
-            for (let dr = -1; dr <= 1; dr++) {
-                for (let dc = -1; dc <= 1; dc++) {
-                    if (dr === 0 && dc === 0) continue;
-                    const nr = r + dr;
-                    const nc = c + dc;
-                    if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
-                        const occupanti = getUnitsAt(nr, nc);
-                        const haNemico = occupanti.some((x) => x.fazione === "enemy");
-                        if (!haNemico) {
-                            confinanti.push({ r: nr, c: nc, load: occupanti.length });
-                        }
-                    }
-                }
-            }
-
-            if (confinanti.length === 0) {
-                logEvento("Nessuna casella confinante libera disponibile per far uscire le truppe.");
-                return;
-            }
-
-            confinanti.sort((a, b) => a.load - b.load);
-            let spostate = 0;
-
-            truppeInTrincea.forEach((u) => {
-                for (const dest of confinanti) {
-                    const hasEnemy = getUnitsAt(dest.r, dest.c).some((x) => x.fazione === "enemy");
-                    if (!hasEnemy) {
-                        u.r = dest.r;
-                        u.c = dest.c;
-                        u.targetR = ENEMY_BASE.r;
-                        u.targetC = ENEMY_BASE.c;
-                        dest.load += 1;
-                        spostate += 1;
-                        break;
-                    }
-                }
-            });
-
-            logEvento(`⛨ Trincea svuotata: ${spostate} divisioni inviate nelle caselle confinanti libere.`);
-            renderGriglia();
-        }
-
-        function renderGriglia() {
-            gridBoard.innerHTML = "";
-            const unitaSelezionata = unita.find((u) => u.id === unitaSelezionataId && u.hp > 0) || null;
-
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    const cell = document.createElement("div");
-                    cell.className = "cell";
-
-                    const isEnemyBase = r === ENEMY_BASE.r && c === ENEMY_BASE.c;
-                    if (isEnemyBase) {
-                        cell.classList.add("enemy-base");
-                    }
-
-                    const infra = getInfraAt(r, c);
-                    if (infra?.tipo === "trincea") cell.classList.add("has-trench");
-                    if (infra?.tipo === "base_medica") cell.classList.add("has-medbay");
-
-                    if (casellaSelezionata && casellaSelezionata.r === r && casellaSelezionata.c === c) {
-                        cell.classList.add("selected-unit");
-                    }
-
-                    const unitsHere = getUnitsAt(r, c);
-                    const allyUnits = unitsHere.filter((u) => u.fazione === "ally");
-                    const enemyUnits = unitsHere.filter((u) => u.fazione === "enemy");
-
-                    if (allyUnits.length > 0) {
-                        cell.classList.add("unit-ally");
-                        if (unitaSelezionata && allyUnits.some((u) => u.id === unitaSelezionata.id)) {
-                            cell.classList.add("selected-unit");
-                        }
-                    } else if (enemyUnits.length > 0) {
-                        cell.classList.add("unit-enemy");
-                    } else if (unitaSelezionata) {
-                        cell.classList.add("target-cell");
-                    }
-
-                    if (infra) {
-                        const infEl = document.createElement("div");
-                        infEl.className = "infra-badge";
-                        infEl.textContent = infra.tipo === "trincea"
-                            ? `⛨ (${allyUnits.length})`
-                            : "✚";
-                        cell.appendChild(infEl);
-                    }
-
-                    if (allyUnits.length > 0) {
-                        const lead = unitaSelezionata && allyUnits.some((u) => u.id === unitaSelezionata.id)
-                            ? unitaSelezionata
-                            : allyUnits[0];
-                        const lbl = document.createElement("div");
-                        lbl.className = "unit-label";
-                        lbl.textContent = allyUnits.length > 1
-                            ? `${lead.simbolo} x${allyUnits.length}`
-                            : `${lead.simbolo} ${lead.tag}`;
-
-                        const hpEl = document.createElement("div");
-                        hpEl.className = "unit-hp";
-                        hpEl.textContent = `${Math.max(0, Math.round(lead.hp))} HP`;
-
-                        cell.appendChild(lbl);
-                        cell.appendChild(hpEl);
-                    } else if (enemyUnits.length > 0) {
-                        const lead = enemyUnits[0];
-                        const lbl = document.createElement("div");
-                        lbl.className = "unit-label";
-                        lbl.textContent = `☠${lead.simbolo} ${lead.tag}`;
-
-                        const hpEl = document.createElement("div");
-                        hpEl.className = "unit-hp";
-                        hpEl.textContent = `${Math.max(0, Math.round(lead.hp))} HP`;
-
-                        cell.appendChild(lbl);
-                        cell.appendChild(hpEl);
-                    } else if (isEnemyBase) {
-                        const baseLbl = document.createElement("div");
-                        baseLbl.className = "unit-label";
-                        baseLbl.textContent = baseAnnessa ? "★ ANNESSA" : "⚑ BASE BOT";
-                        cell.appendChild(baseLbl);
-                    }
-
-                    cell.addEventListener("click", () => gestisciClickCella(r, c));
-                    gridBoard.appendChild(cell);
-                }
-            }
-        }
-
-        function gestisciClickCella(r, c) {
-            if (battagliaConclusa) {
-                logEvento("Battaglia conclusa: clicca 'Nuova Battaglia' per rigiocare.");
-                return;
-            }
-
-            casellaSelezionata = { r, c };
-            const unitsHere = getUnitsAt(r, c);
-            const allyHere = unitsHere.filter((u) => u.fazione === "ally");
-            const enemyHere = unitsHere.filter((u) => u.fazione === "enemy");
-            const unitaSelezionata = unita.find((u) => u.id === unitaSelezionataId && u.hp > 0) || null;
-
-            if (unitaSelezionata && enemyHere.length === 0 && !(unitaSelezionata.r === r && unitaSelezionata.c === c)) {
-                unitaSelezionata.targetR = r;
-                unitaSelezionata.targetC = c;
-                logEvento(`${unitaSelezionata.nome} diretto verso (${r + 1}, ${c + 1}).`);
-                unitaSelezionataId = null;
-                renderGriglia();
-                return;
-            }
-
-            if (allyHere.length > 0 && !(selectionMode === "infra" && selectedKind === "trincea")) {
-                unitaSelezionataId = allyHere[0].id;
-                boardHint.textContent = `Selezionato ${allyHere[0].nome}. Clicca la casella di destinazione (es. Base Nemica ⚑).`;
-                renderGriglia();
-                return;
-            }
-
-            if (selectionMode === "infra") {
-                if (r === ENEMY_BASE.r && c === ENEMY_BASE.c) {
-                    logEvento("Non puoi costruire infrastrutture sulla Base Nemica.");
-                    return;
-                }
-                if (enemyHere.length > 0) {
-                    logEvento("Casella occupata da unità nemiche.");
-                    return;
-                }
-                const existingInfra = getInfraAt(r, c);
-                if (existingInfra) {
-                    logEvento(`Sulla casella (${r + 1}, ${c + 1}) è già presente: ${INFRA_SPECS[existingInfra.tipo].nome}.`);
-                    return;
-                }
-                const specInf = INFRA_SPECS[selectedKind];
-                if (oro < specInf.costo) {
-                    logEvento(`Oro insufficiente per ${specInf.nome} (servono ${specInf.costo} oro).`);
-                    return;
-                }
-                oro -= specInf.costo;
-                infrastrutture.push({ r, c, tipo: selectedKind });
-                logEvento(`${specInf.simbolo} ${specInf.nome} costruita in (${r + 1}, ${c + 1}) per ${specInf.costo} oro.`);
-                aggiornaHud();
-                renderGriglia();
-                return;
-            }
-
-            if (enemyHere.length > 0) {
-                logEvento("Casella occupata da nemici.");
-                return;
-            }
-            const spec = TROOP_SPECS[selectedKind];
-            if (oro < spec.costo) {
-                logEvento(`Oro insufficiente per ${spec.nome} (servono ${spec.costo} oro).`);
-                return;
-            }
-            if (!puoEntrareInTrincea(r, c, selectedKind)) {
-                logEvento(`Limite di capienza raggiunto in trincea per ${spec.nome}.`);
-                return;
-            }
-
-            oro -= spec.costo;
-            const nuova = {
-                id: "ally-" + (unitaContatore++),
-                fazione: "ally",
-                tipo: selectedKind,
-                nome: spec.nome,
-                simbolo: spec.simbolo,
-                tag: spec.tag,
-                hp: spec.maxHp,
-                maxHp: spec.maxHp,
-                atk: spec.atk,
-                speed: spec.speed,
-                moveIntervalTicks: spec.moveIntervalTicks,
-                r,
-                c,
-                targetR: ENEMY_BASE.r,
-                targetC: ENEMY_BASE.c
-            };
-            unita.push(nuova);
-            curaSeInBaseMedica(nuova);
-            logEvento(`${nuova.simbolo} ${spec.nome} schierato in (${r + 1}, ${c + 1}) per ${spec.costo} oro.`);
-            aggiornaHud();
-            renderGriglia();
-        }
-
-        function passoVersoDestinazione(u) {
-            for (let s = 0; s < u.speed; s++) {
-                const dr = Math.sign(u.targetR - u.r);
-                const dc = Math.sign(u.targetC - u.c);
-                if (dr === 0 && dc === 0) break;
-
-                const candidati = [];
-                if (dr !== 0) candidati.push([u.r + dr, u.c]);
-                if (dc !== 0) candidati.push([u.r, u.c + dc]);
-                if (dr !== 0 && dc !== 0) candidati.push([u.r + dr, u.c + dc]);
-
-                let mosso = false;
-                for (const [nr, nc] of candidati) {
-                    if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
-                    const occupanti = getUnitsAt(nr, nc);
-                    const haNemico = occupanti.some((x) => x.fazione === "enemy");
-                    const haAlleato = occupanti.some((x) => x.fazione === "ally");
-
-                    if (u.fazione === "ally") {
-                        if (haNemico) continue;
-                        if (haAlleato && !puoEntrareInTrincea(nr, nc, u.tipo)) continue;
-                        u.r = nr;
-                        u.c = nc;
-                        mosso = true;
-                        break;
-                    } else {
-                        if (haAlleato || haNemico) continue;
-                        u.r = nr;
-                        u.c = nc;
-                        mosso = true;
-                        break;
-                    }
-                }
-                if (!mosso) break;
-            }
-        }
-
-        function sonoAdiacenti(a, b) {
-            return Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c)) === 1;
-        }
-
-        function calcolaStelleSevera() {
-            const alleatiVivi = unita.filter((u) => u.fazione === "ally" && u.hp > 0).length;
-            const totaleAlleati = alleatiVivi + perditeAlleate;
-
-            if (!baseAnnessa && perditeNemiche === 0) {
-                return 0;
-            }
-
-            let stelle = 0;
-            if (perditeNemiche >= 1) stelle += 1;
-            if (perditeNemiche >= 2) stelle += 1;
-            if (perditeNemiche >= 4) stelle += 1;
-            if (baseAnnessa) stelle += 3;
-
-            if (baseAnnessa) {
-                if (elapsedSeconds <= 35) stelle += 2;
-                else if (elapsedSeconds <= 65) stelle += 1;
-
-                if (totaleAlleati > 0 && perditeAlleate === 0) stelle += 2;
-                else if (totaleAlleati > 0 && perditeAlleate <= 1) stelle += 1;
-            }
-
-            return Math.max(0, Math.min(10, stelle));
-        }
-
-        async function salvaProgressoSuFirestore(xpAggiunti, vittoria) {
-            xpUtente += xpAggiunti;
-            if (vittoria) vittorieUtente += 1;
-            aggiornaHud();
-
-            if (!utenteCorrente) return;
-            try {
-                await setDoc(
-                    doc(db, "users", utenteCorrente.uid),
-                    {
-                        xp: xpUtente,
-                        vittorieBattaglia: vittorieUtente
-                    },
-                    { merge: true }
-                );
-            } catch {
-                // Ignora errori se il profilo non è scrivibile
-            }
-        }
-
-        async function concludeConAnnessione() {
-            battagliaAttiva = false;
-            battagliaConclusa = true;
-            baseAnnessa = true;
-            const stelle = calcolaStelleSevera();
-            const xpGuadagnati = STAR_TO_XP[stelle] ?? 0;
-
-            await salvaProgressoSuFirestore(xpGuadagnati, true);
-
-            logEvento(`⚑ Base avversaria annessa in ${elapsedSeconds}s! Valutazione: ${stelle}/10 stelle (+${xpGuadagnati} XP).`);
-            simResult.textContent =
-                `Vittoria per annessione base in ${elapsedSeconds}s • Perdite nemiche: ${perditeNemiche} • Perdite alleate: ${perditeAlleate} → Valutazione severa: ${stelle}/10 Stelle (+${xpGuadagnati} XP).`;
-        }
-
-        async function eseguiTickBattaglia() {
-            if (battagliaConclusa) return;
-
-            tickCount += 1;
-            oro += 50;
-
-            if (tickCount % 3 === 0) {
-                const botCount = unita.filter((u) => u.fazione === "enemy" && u.hp > 0).length;
-                if (botCount < 6) {
-                    const spec = TROOP_SPECS.fanteria;
-                    unita.push({
-                        id: "bot-" + (unitaContatore++),
-                        fazione: "enemy",
-                        tipo: "fanteria",
-                        nome: spec.nome,
-                        simbolo: spec.simbolo,
-                        tag: spec.tag,
-                        hp: spec.maxHp,
-                        maxHp: spec.maxHp,
-                        atk: spec.atk,
-                        speed: spec.speed,
-                        moveIntervalTicks: spec.moveIntervalTicks,
-                        r: ENEMY_BASE.r,
-                        c: Math.max(0, ENEMY_BASE.c - 1),
-                        targetR: 6,
-                        targetC: 0
-                    });
-                }
-            }
-
-            const vivi = unita.filter((u) => u.hp > 0);
-            const alleatiVivi = vivi.filter((u) => u.fazione === "ally");
-            const nemiciVivi = vivi.filter((u) => u.fazione === "enemy");
-
-            nemiciVivi.forEach((n) => {
-                if (alleatiVivi.length > 0) {
-                    let best = alleatiVivi[0];
-                    let bestDist = Math.abs(best.r - n.r) + Math.abs(best.c - n.c);
-                    for (const a of alleatiVivi) {
-                        const d = Math.abs(a.r - n.r) + Math.abs(a.c - n.c);
-                        if (d < bestDist) {
-                            bestDist = d;
-                            best = a;
-                        }
-                    }
-                    n.targetR = best.r;
-                    n.targetC = best.c;
-                } else {
-                    n.targetR = 6;
-                    n.targetC = 0;
-                }
-            });
-
-            vivi.forEach((u) => {
-                if (u.hp <= 0) return;
-                if (tickCount % u.moveIntervalTicks === 0) {
-                    passoVersoDestinazione(u);
-                }
-                curaSeInBaseMedica(u);
-            });
-
-            const haRaggiuntoBase = unita.some(
-                (u) => u.hp > 0 && u.fazione === "ally" && u.r === ENEMY_BASE.r && u.c === ENEMY_BASE.c
-            );
-            if (haRaggiuntoBase) {
-                aggiornaHud();
-                renderGriglia();
-                await concludeConAnnessione();
-                return;
-            }
-
-            const combattenti = unita.filter((u) => u.hp > 0);
-            const danniSubiti = new Map();
-
-            for (let i = 0; i < combattenti.length; i++) {
-                const a = combattenti[i];
-                for (let j = i + 1; j < combattenti.length; j++) {
-                    const b = combattenti[j];
-                    if (a.fazione !== b.fazione && sonoAdiacenti(a, b)) {
-                        danniSubiti.set(a.id, (danniSubiti.get(a.id) || 0) + b.atk);
-                        danniSubiti.set(b.id, (danniSubiti.get(b.id) || 0) + a.atk);
-                    }
-                }
-            }
-
-            if (danniSubiti.size > 0) {
-                danniSubiti.forEach((dmg, id) => {
-                    const target = unita.find((u) => u.id === id);
-                    if (target) target.hp -= dmg;
-                });
-
-                const caduti = unita.filter((u) => u.hp <= 0);
-                caduti.forEach((c) => {
-                    if (c.fazione === "ally") perditeAlleate += 1;
-                    else perditeNemiche += 1;
-                });
-                logEvento(`Scontro in corso (${caduti.length} caduti nel tick).`);
-            }
-
-            unita = unita.filter((u) => u.hp > 0);
-            aggiornaHud();
-            renderGriglia();
-        }
-
-        function avviaLoop() {
-            if (loopTimer) clearInterval(loopTimer);
-            loopTimer = setInterval(async () => {
-                if (!battagliaAttiva || battagliaConclusa) return;
-                elapsedSeconds += 1;
-                secondiAlProssimoTick -= 1;
-                if (secondiAlProssimoTick <= 0) {
-                    secondiAlProssimoTick = 5;
-                    await eseguiTickBattaglia();
-                } else {
-                    aggiornaHud();
-                }
-            }, 1000);
-        }
-
-        async function eseguiSimulazioneSuStatoAttuale() {
-            const stelle = calcolaStelleSevera();
-            const xpGuadagnati = STAR_TO_XP[stelle] ?? 0;
-            await salvaProgressoSuFirestore(xpGuadagnati, false);
-
-            simResult.textContent =
-                `Stelle assegnate: ${stelle}/10 • +${xpGuadagnati} XP (Tempo: ${elapsedSeconds}s • Perdite nemiche: ${perditeNemiche} • Perdite alleate: ${perditeAlleate} • Totale XP: ${xpUtente}/${XP_PER_RANK}).`;
-        }
-
-        async function toggleFullscreen() {
-            try {
-                if (!document.fullscreenElement && gameStage.requestFullscreen) {
-                    await gameStage.requestFullscreen();
-                } else if (document.fullscreenElement && document.exitFullscreen) {
-                    await document.exitFullscreen();
-                } else {
-                    gameStage.classList.toggle("pseudo-fullscreen");
-                }
-            } catch {
-                gameStage.classList.toggle("pseudo-fullscreen");
-            }
-        }
-
-        function ascoltaStrategieERegole() {
-            const q = query(collection(db, "strategie_regole"), orderBy("timestamp", "desc"));
-            onSnapshot(
-                q,
-                (snap) => {
-                    tuttiPost = [];
-                    snap.forEach((docSnap) => {
-                        tuttiPost.push({ id: docSnap.id, data: docSnap.data() });
-                    });
-                    renderPostFiltrati();
-                },
-                () => {
-                    rulesList.innerHTML = '<p class="board-hint">Impossibile caricare post, strategie e regole da Firestore.</p>';
-                }
-            );
-        }
-
-        searchPostsInput.addEventListener("input", () => {
-            filtroRicerca = searchPostsInput.value;
-            renderPostFiltrati();
-        });
-
-        strategyForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (!utenteCorrente || !STRATEGY_AUTHOR_UIDS.has(utenteCorrente.uid)) {
-                alert("Solo gli UID autorizzati possono creare post o strategie.");
-                return;
-            }
-            const testo = ruleText.value.trim();
-            const immagine = ruleImage.value.trim();
-            if (!testo) return;
-
-            if (immagine && !isSafeImageUrl(immagine)) {
-                alert("Inserisci un link immagine valido che inizi con http:// o https://.");
-                return;
-            }
-
-            await addDoc(collection(db, "strategie_regole"), {
-                categoria: ruleCategory.value,
-                testo,
-                immagine,
-                autore: nomeUtente,
-                userId: utenteCorrente.uid,
-                timestamp: serverTimestamp()
-            });
-
-            ruleText.value = "";
-            ruleImage.value = "";
-        });
-
-        document.querySelectorAll(".pick-btn").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                selectionMode = btn.dataset.mode;
-                selectedKind = btn.dataset.kind;
-                unitaSelezionataId = null;
-                document.querySelectorAll(".pick-btn").forEach((b) => {
-                    b.classList.toggle("active", b === btn);
-                });
-                if (selectionMode === "infra") {
-                    boardHint.textContent = `Selezionata infrastruttura: ${INFRA_SPECS[selectedKind].nome}. Clicca una casella per costruirla.`;
-                } else {
-                    boardHint.textContent = `Selezionata truppa: ${TROOP_SPECS[selectedKind].nome}. Clicca una casella per schierarla.`;
-                }
-                renderGriglia();
-            });
-        });
-
-        btnToggleBattle.addEventListener("click", () => {
-            if (battagliaConclusa) return;
-            battagliaAttiva = !battagliaAttiva;
-            logEvento(battagliaAttiva ? "Battaglia avviata." : "Battaglia in pausa.");
-            aggiornaHud();
-        });
-
-        btnEvacuateTrench.addEventListener("click", () => {
-            if (!casellaSelezionata) {
-                logEvento("Clicca prima una casella con Trincea (⛨) e poi premi 'Svuota Trincea'.");
-                return;
-            }
-            svuotaTrincea(casellaSelezionata.r, casellaSelezionata.c);
-        });
-
-        btnClearOrder.addEventListener("click", () => {
-            unitaSelezionataId = null;
-            casellaSelezionata = null;
-            renderGriglia();
-        });
-
-        btnResetBattle.addEventListener("click", resetBattaglia);
-        btnRunSim.addEventListener("click", eseguiSimulazioneSuStatoAttuale);
-        btnFullscreen.addEventListener("click", toggleFullscreen);
-        btnStageFullscreen.addEventListener("click", toggleFullscreen);
 
         onAuthStateChanged(auth, async (user) => {
-            utenteCorrente = user;
             if (!user) {
-                strategyForm.classList.remove("visible");
-                xpUtente = 0;
-                vittorieUtente = 0;
-                aggiornaHud();
-                renderPostFiltrati();
+                myInsignia.textContent = "▸";
+                myRankName.textContent = "Soldato 1";
+                myRankMeta.textContent = "Accedi dalla pagina Account per sincronizzare i tuoi XP.";
                 return;
             }
 
-            strategyForm.classList.toggle("visible", STRATEGY_AUTHOR_UIDS.has(user.uid));
+            if (user.uid === DIVISION_GENERAL_UID) {
+                myInsignia.textContent = "»✦»";
+                myRankName.textContent = "Generale di Divisione";
+                myRankMeta.textContent = "";
+                return;
+            }
 
+            let xp = 0;
             try {
                 const snap = await getDoc(doc(db, "users", user.uid));
-                if (snap.exists()) {
-                    const d = snap.data() || {};
-                    const nick = (d.username || d.displayName || "").trim();
-                    if (nick && nick.toLowerCase() !== "centrale") {
-                        nomeUtente = nick;
-                    }
-                    if (typeof d.xp === "number") xpUtente = d.xp;
-                    if (typeof d.vittorieBattaglia === "number") vittorieUtente = d.vittorieBattaglia;
+                if (snap.exists() && typeof snap.data().xp === "number") {
+                    xp = snap.data().xp;
                 }
             } catch {
-                // Mantiene valori predefiniti
+                // Usa 0 XP predefiniti
             }
-            aggiornaHud();
-            renderPostFiltrati();
+
+            const grado = calcolaGradoPerXp(xp);
+            myInsignia.textContent = grado.simbolo;
+            myRankName.textContent = grado.nome;
+            myRankMeta.textContent = grado.nextXp
+                ? `XP attuali: ${xp} / ${grado.nextXp}`
+                : `XP attuali: ${xp} (Grado massimo raggiunto)`;
         });
 
-        resetBattaglia();
-        avviaLoop();
-        ascoltaStrategieERegole();
+        renderTabellaGradi();
     </script>
 </body>
 </html>
